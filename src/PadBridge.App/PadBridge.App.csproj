@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\PadBridge.Core\PadBridge.Core.csproj" />
+    <ProjectReference Include="..\Aimmy.Integration\Aimmy2\Aimmy2.csproj" />
+    <Resource Include="Assets\XboxButtons\XboxSeriesX\*.png" />
+    <Resource Include="Assets\PadBridge.ico" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <StartupObject>PadBridge.App.Program</StartupObject>
+    <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
+    <ApplicationIcon>Assets\PadBridge.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,629 @@
+<UserControl x:Class="PadBridge.App.RightStickSequenceControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PadBridge.App"
+             Loaded="OnControlLoaded"
+             Unloaded="OnControlUnloaded"
+             Focusable="True"
+             MinWidth="500">
+    <UserControl.Resources>
+        <local:ColorHexBrushConverter x:Key="ColorHexBrushConverter"/>
+    </UserControl.Resources>
+    <ScrollViewer x:Name="SequenceSettingsScrollViewer"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Focusable="True">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="右スティック シーケンス" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Text="方向と秒数を順番に設定して再生します。最後のステップ後にシーケンス出力は中央へ戻ります。既存の右スティック入力とは合成されます。"
+                       Foreground="#B6C2D2" TextWrapping="Wrap"/>
+            <CheckBox x:Name="SequenceEnabledCheckBox" Content="右スティック シーケンスを有効にする"
+                      IsChecked="True" Margin="0,8,0,0" Checked="OnSequenceEnabledChanged"
+                      Unchecked="OnSequenceEnabledChanged"/>
+            <Border Background="#1B2230" BorderBrush="#344154" BorderThickness="1" CornerRadius="5"
+                    Padding="8" Margin="0,8,0,0">
+                <StackPanel>
+                    <CheckBox x:Name="UnmatchedPresetRightStickEnabledCheckBox"
+                              Content="武器プリセット未一致時、RT＋LTホールド中に右スティック縦補助を有効にする"
+                              Checked="OnUnmatchedPresetRightStickSettingsChanged"
+                              Unchecked="OnUnmatchedPresetRightStickSettingsChanged"/>
+                    <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="下げる量 (%)" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <Slider x:Name="UnmatchedPresetRightStickDownSlider" Minimum="0" Maximum="100"
+                                Width="120" SmallChange="0.1" ValueChanged="OnUnmatchedPresetRightStickSliderChanged"/>
+                        <TextBox x:Name="UnmatchedPresetRightStickDownText" Width="58" Margin="4,0,12,0"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="OnUnmatchedPresetRightStickTextChanged"
+                                 LostFocus="OnUnmatchedPresetRightStickTextLostFocus"/>
+                        <TextBlock Text="上下デッドゾーン (%)" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <Slider x:Name="UnmatchedPresetRightStickDeadzoneSlider" Minimum="0" Maximum="99"
+                                Width="120" SmallChange="0.1" ValueChanged="OnUnmatchedPresetRightStickSliderChanged"/>
+                        <TextBox x:Name="UnmatchedPresetRightStickDeadzoneText" Width="58" Margin="4,0,12,0"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="OnUnmatchedPresetRightStickTextChanged"
+                                 LostFocus="OnUnmatchedPresetRightStickTextLostFocus"/>
+                        <TextBlock Text="上下移動の減少率 (%)" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <Slider x:Name="UnmatchedPresetRightStickReductionSlider" Minimum="0" Maximum="100"
+                                Width="120" SmallChange="0.1" ValueChanged="OnUnmatchedPresetRightStickSliderChanged"/>
+                        <TextBox x:Name="UnmatchedPresetRightStickReductionText" Width="58" Margin="4,0,0,0"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="OnUnmatchedPresetRightStickTextChanged"
+                                 LostFocus="OnUnmatchedPresetRightStickTextLostFocus"/>
+                    </WrapPanel>
+                    <WrapPanel Margin="0,4,0,0">
+                        <CheckBox x:Name="UnmatchedPresetRightStickDecayCheckBox"
+                                  Content="RT＋LTホールド中、下げる量を徐々に0%へ減らす（離すと次回は設定値から再開）"
+                                  Checked="OnUnmatchedPresetRightStickSettingsChanged"
+                                  Unchecked="OnUnmatchedPresetRightStickSettingsChanged"/>
+                    </WrapPanel>
+                    <WrapPanel Margin="0,4,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="減少速度 (%ポイント/秒)" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <Slider x:Name="UnmatchedPresetRightStickDecayRateSlider" Minimum="0.01" Maximum="10"
+                                Value="0.2" Width="140" SmallChange="0.01"
+                                ValueChanged="OnUnmatchedPresetRightStickDecayRateSliderChanged"/>
+                        <TextBox x:Name="UnmatchedPresetRightStickDecayRateTextBox" Text="0.2"
+                                 Width="58" Margin="4,0,0,0" VerticalContentAlignment="Center"
+                                 TextChanged="OnUnmatchedPresetRightStickDecayRateTextChanged"
+                                 LostFocus="OnUnmatchedPresetRightStickDecayRateTextLostFocus"/>
+                    </WrapPanel>
+                    <WrapPanel Margin="0,4,0,0">
+                        <CheckBox x:Name="UnmatchedPresetRightStickRandomizeCheckBox"
+                                  Content="下げる量に0.001～0.005%のランダム加算"
+                                  IsChecked="True"
+                                  Checked="OnUnmatchedPresetRightStickSettingsChanged"
+                                  Unchecked="OnUnmatchedPresetRightStickSettingsChanged"/>
+                        <CheckBox x:Name="UnmatchedPresetRightStickScopeOnlyCheckBox"
+                                  Content="登録スコープ形状を認識中のみ適用"
+                                  IsChecked="True"
+                                  Margin="12,0,0,0"
+                                  Checked="OnUnmatchedPresetScopeOnlyChanged"
+                                  Unchecked="OnUnmatchedPresetScopeOnlyChanged"/>
+                    </WrapPanel>
+                    <TextBlock Text="武器名OCRの自動切替を有効にし、登録プリセットに一致しない武器を認識した状態でRTとLTを同時に押している間、右スティックを下方向へ連続入力します。スコープ一致必須がオンの場合、スコープ不一致または認識エラーも未登録扱いです。縦デッドゾーンと減少率は右スティックの上下入力に作用し、左右入力には影響しません。"
+                               Foreground="#B6C2D2" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="UnmatchedPresetRightStickStatusText"
+                               Foreground="#D7E0EC" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#1B2230" BorderBrush="#344154" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+            <StackPanel>
+                <WrapPanel VerticalAlignment="Center">
+                    <TextBlock Text="シーケンス" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <ComboBox x:Name="PresetSelector" Width="150" Height="28" DisplayMemberPath="Name"
+                              SelectedValuePath="Id" SelectionChanged="OnPresetSelectionChanged"/>
+                    <Button Content="シーケンス新規作成" Click="OnCreateSequenceClick"
+                            Padding="8,4" Margin="6,0,0,0"/>
+                    <TextBox x:Name="PresetNameTextBox" Width="115" Height="28" Margin="6,0,0,0"
+                             VerticalContentAlignment="Center" ToolTip="選択中プリセットの名前"/>
+                    <TextBox x:Name="PresetWeaponNameTextBox" Width="180" Height="28" Margin="6,0,0,0"
+                             VerticalContentAlignment="Center"
+                             ToolTip="武器名OCRの登録名。複数の読み方は「レンジャー、レンシャー」のように読点・カンマ・セミコロンで区切れます。"/>
+                    <CheckBox x:Name="PartialWeaponNameMatchCheckBox" Content="部分一致"
+                              VerticalAlignment="Center" Margin="6,0,0,0"
+                              ToolTip="オンにすると登録した武器名がOCR認識文字列に含まれる場合に一致します。例:「ンジャー」は「レンジャーアサルトライフル」に一致します。"
+                              Checked="OnPartialWeaponNameMatchChanged"
+                              Unchecked="OnPartialWeaponNameMatchChanged"/>
+                    <Button Content="保存／名前変更" Click="OnSavePresetClick" Padding="8,4" Margin="6,0,0,0"/>
+                    <Button Content="別名で保存" Click="OnSavePresetAsClick" Padding="8,4" Margin="6,0,0,0"/>
+                    <Button Content="削除" Click="OnDeletePresetClick" Padding="8,4" Margin="6,0,0,0"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,8,0,0" VerticalAlignment="Center">
+                    <CheckBox x:Name="AutoWeaponSwitchCheckBox" Content="武器名OCRで自動切替"
+                              VerticalAlignment="Center" Checked="OnAutoWeaponSwitchChanged"
+                              Unchecked="OnAutoWeaponSwitchChanged"/>
+                    <TextBlock Text="認識範囲 %  X" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                    <TextBox x:Name="OcrRegionXTextBox" Width="42" Height="26" VerticalContentAlignment="Center"
+                             LostFocus="OnOcrRegionChanged"/>
+                    <TextBlock Text="Y" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                    <TextBox x:Name="OcrRegionYTextBox" Width="42" Height="26" VerticalContentAlignment="Center"
+                             LostFocus="OnOcrRegionChanged"/>
+                    <TextBlock Text="幅" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                    <TextBox x:Name="OcrRegionWidthTextBox" Width="42" Height="26" VerticalContentAlignment="Center"
+                             LostFocus="OnOcrRegionChanged"/>
+                    <TextBlock Text="高さ" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                    <TextBox x:Name="OcrRegionHeightTextBox" Width="42" Height="26" VerticalContentAlignment="Center"
+                             LostFocus="OnOcrRegionChanged"/>
+                    <Button x:Name="ChooseOcrRegionButton" Content="画面上で範囲選択" Click="OnChooseOcrRegionClick"
+                            Padding="8,4" Margin="8,0,0,0"/>
+                    <TextBlock Text="白背景・黒文字の選択中ラベルを認識" Foreground="#B6C2D2" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                </WrapPanel>
+                <TextBlock x:Name="WeaponOcrStatusText" Text="OCR自動切替はオフです。登録した武器名と完全一致したプリセットに切り替わります。"
+                           Foreground="#B6C2D2" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                <Button x:Name="CopyUnmatchedWeaponNameButton" Content="検知した未登録武器名をコピー"
+                        IsEnabled="False" Click="OnCopyUnmatchedWeaponNameClick"
+                        HorizontalAlignment="Left" Padding="8,4" Margin="0,4,0,0"/>
+                <Border Background="#202A3A" CornerRadius="4" Padding="8" Margin="0,8,0,0">
+                    <StackPanel>
+                        <TextBlock Text="画面の色に応じてスティック出力を減らす" FontWeight="SemiBold"/>
+                        <CheckBox x:Name="ColorReductionEnabledCheckBox"
+                                  Content="色によるスティック出力の減少を有効にする"
+                                  IsChecked="True" Click="OnColorReductionEnabledClick"
+                                  Margin="0,5,0,0"/>
+                        <WrapPanel Margin="0,5,0,0">
+                            <ComboBox x:Name="ColorMonitoringModeSelector" SelectedValuePath="Tag"
+                                      SelectionChanged="OnColorMonitoringModeChanged" Margin="12,0,0,0"
+                                      Padding="6,3" MinWidth="190">
+                                <ComboBoxItem Content="シーケンス再生中だけ監視" Tag="PlaybackOnly"/>
+                                <ComboBoxItem Content="常に監視" Tag="Always"/>
+                            </ComboBox>
+                            <Button Content="共通の監視位置を指定" Click="OnPickRuleMonitorLocationClick"
+                                    Padding="8,4" Margin="12,0,0,0"/>
+                            <TextBlock x:Name="ColorMonitorLocationText" Text="監視位置未設定"
+                                       Foreground="#B6C2D2" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            <Button Content="監視位置から共通色を追加" Click="OnAddMonitorLocationColorClick"
+                                    Padding="8,4" Margin="8,0,0,0"
+                                    ToolTip="共通監視位置の現在色を全シーケンス共通の対象色として登録します"/>
+                            <Button Content="画面から共通色をスポイト" Click="OnPickSharedColorClick"
+                                    Padding="8,4" Margin="8,0,0,0"
+                                    ToolTip="画面上の色を全シーケンス共通の対象色に追加します"/>
+                        </WrapPanel>
+                        <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="色一致の厳しさ" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <Slider x:Name="ColorMatchStrictnessSlider" Minimum="0" Maximum="100" Value="80"
+                                    Width="180" TickFrequency="10" IsSnapToTickEnabled="False"
+                                    ToolTip="値が高いほど色を厳密に判定します"/>
+                            <TextBlock x:Name="ColorMatchStrictnessText" VerticalAlignment="Center"
+                                       Margin="8,0,0,0"/>
+                        </WrapPanel>
+                        <TextBlock Text="対象色と一致の厳しさは全シーケンス共通です。許容範囲内で最も近い対象色だけを選び、それ以外は無視します。各シーケンスの減少率は下の一覧で個別に設定します。"
+                                   Foreground="#B6C2D2" TextWrapping="Wrap" Margin="0,4,0,4"/>
+                        <ItemsControl ItemsSource="{Binding SharedColorMonitorColors}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#344154" BorderThickness="1" CornerRadius="3"
+                                            Padding="4" Margin="0,0,6,4">
+                                        <WrapPanel VerticalAlignment="Center">
+                                            <Border Width="28" Height="20" CornerRadius="2" BorderBrush="#FFFFFF"
+                                                    BorderThickness="1"
+                                                    Background="{Binding Converter={StaticResource ColorHexBrushConverter}}"
+                                                    ToolTip="共通対象色" Margin="0,0,5,0"/>
+                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                            <Button Content="このシーケンスに減少率設定を追加"
+                                                    Click="OnAddSequenceColorRuleClick"
+                                                    Padding="5,2" Margin="0,0,5,0"/>
+                                            <Button Content="×" Click="OnRemoveSharedColorClick"
+                                                    Padding="4,0" ToolTip="全シーケンス共通の対象色から削除"/>
+                                        </WrapPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel Margin="0,0,0,4" VerticalAlignment="Center">
+                            <Border x:Name="ColorRecognitionSwatch" Width="28" Height="22" CornerRadius="3"
+                                    BorderBrush="#FFFFFF" BorderThickness="1" Background="#5A5A5A"
+                                    VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="ColorRecognitionSampleText" Text="現在色: --"
+                                       Foreground="#B6C2D2" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="ColorRecognitionStatusText" Text="待機中：シーケンス再生中だけ監視します。"
+                                       Foreground="#B6C2D2" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        </WrapPanel>
+                        <ItemsControl x:Name="ColorReductionRulesList" ItemsSource="{Binding ColorReductionRules}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#344154" BorderThickness="0,1,0,0" Padding="2,5">
+                                        <StackPanel>
+                                            <WrapPanel VerticalAlignment="Center">
+                                                <TextBlock Text="対象色" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                <Border Width="42" Height="26" CornerRadius="3" BorderBrush="#FFFFFF"
+                                                        BorderThickness="1" Background="{Binding ColorHex, Converter={StaticResource ColorHexBrushConverter}}"
+                                                        ToolTip="設定中の色見本" Margin="0,0,5,0"/>
+                                                <TextBlock Text="{Binding ColorHex}" VerticalAlignment="Center"/>
+                                                <Button Content="削除" Click="OnRemoveColorRuleClick" Padding="7,3" Margin="8,0,0,0"/>
+                                            </WrapPanel>
+                                            <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="対象ステップ" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                <ComboBox Width="90" Height="26"
+                                                          ItemsSource="{Binding DataContext.SequenceStepNumbers, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                          SelectedItem="{Binding SelectedStepNumber}"
+                                                          SelectionChanged="OnColorStepSelectionChanged"/>
+                                                <TextBlock Text="横を減らす (%)" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                                <TextBox Text="{Binding SelectedStepHorizontalReductionPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                         Width="52" Height="26" VerticalContentAlignment="Center"
+                                                         TextChanged="OnSelectedColorStepReductionChanged"/>
+                                                <TextBlock Text="縦を減らす (%)" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                                <TextBox Text="{Binding SelectedStepReductionPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                         Width="52" Height="26" VerticalContentAlignment="Center"
+                                                         TextChanged="OnSelectedColorStepReductionChanged"/>
+                                            </WrapPanel>
+                                            <ItemsControl ItemsSource="{Binding StepReductions}" Margin="0,3,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <WrapPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="ステップ" VerticalAlignment="Center" Margin="4,0,2,0"/>
+                                                            <TextBlock Text="{Binding StepNumber}"
+                                                                       VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                            <TextBlock Text="横" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                                            <TextBox Text="{Binding HorizontalReductionPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                                     Width="52" Height="24" VerticalContentAlignment="Center"
+                                                                     TextChanged="OnColorStepReductionChanged"/>
+                                                            <TextBlock Text="%" VerticalAlignment="Center" Margin="3,0,5,0"/>
+                                                            <TextBlock Text="縦" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                                            <TextBox Text="{Binding VerticalReductionPercent, UpdateSourceTrigger=PropertyChanged}"
+                                                                     Width="52" Height="24" VerticalContentAlignment="Center"
+                                                                     TextChanged="OnColorStepReductionChanged"/>
+                                                            <TextBlock Text="%" VerticalAlignment="Center" Margin="3,0,5,0"/>
+                                                            <Button Content="削除" Click="OnRemoveColorStepReductionClick"
+                                                                    Padding="5,2" Margin="0,0,6,0"/>
+                                                        </WrapPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel Margin="0,10,0,0">
+                            <TextBlock Text="スコープ倍率に応じてスティック出力を減らす"
+                                       FontWeight="SemiBold" Margin="0,0,0,4"/>
+                            <Border Background="#1B2635" BorderBrush="#344154" BorderThickness="1" CornerRadius="4"
+                                    Padding="8" Margin="0,4,0,0">
+                            <StackPanel>
+                                <CheckBox x:Name="ScopeReductionEnabledCheckBox"
+                                          Content="スコープ形状による減少を有効にする"
+                                          Click="OnScopeReductionEnabledClick" Margin="0,5,0,0"/>
+                                <CheckBox x:Name="SequenceRequiresScopeMatchCheckBox"
+                                          Content="スコープ形状が一致するときだけシーケンスを再生する"
+                                          Click="OnSequenceRequiresScopeMatchClick" Margin="0,5,0,0"
+                                          ToolTip="オンにすると、登録形状の一致が確認できない間はシーケンスを開始できず、再生中に不一致になると停止します。"/>
+                                <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="倍率認識の動作" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="ScopeMonitoringModeSelector" SelectedValuePath="Tag"
+                                              SelectionChanged="OnScopeMonitoringModeChanged"
+                                              Padding="6,3" MinWidth="250">
+                                        <ComboBoxItem Content="武器認識OCRで認識中だけオン" Tag="WeaponRecognized"/>
+                                        <ComboBoxItem Content="常にオン" Tag="Always"/>
+                                    </ComboBox>
+                                    <TextBlock Text="判定間隔（秒）" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                                    <TextBox x:Name="ScopeRecognitionIntervalTextBox" Width="48" Height="26"
+                                             VerticalContentAlignment="Center"
+                                             LostFocus="OnScopeRecognitionIntervalChanged"
+                                             ToolTip="倍率形状の判定間隔。1～60秒で指定します。"/>
+                                </WrapPanel>
+                                <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                                    <Button x:Name="ChooseScopeRegionButton" Content="スコープ表示範囲を選択"
+                                            Click="OnChooseScopeRegionClick" Padding="8,4"/>
+                                    <TextBlock x:Name="ScopeMonitorRegionText" Text="範囲未設定"
+                                               Foreground="#B6C2D2" VerticalAlignment="Center" Margin="6,0,10,0"/>
+                                    <Button Content="倍率プロファイルを追加" Click="OnAddScopeProfileClick" Padding="8,4"/>
+                                </WrapPanel>
+                                <TextBlock Text="倍率認識は、選択したモードに応じてスコープ表示の小さな範囲を指定した秒間隔で形状照合します（初期値5秒、1～60秒）。減少率の適用はシーケンス再生中のみです。色も一致した場合は、色とスコープの横・縦減少率を合算（各軸最大100%）します。"
+                                           Foreground="#B6C2D2" TextWrapping="Wrap" Margin="0,4,0,4"/>
+                                <TextBlock x:Name="ScopeRecognitionStatusText" Text="スコープ形状の自動判定は無効です。"
+                                           Foreground="#B6C2D2" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                <ScrollViewer x:Name="ScopeProfilesScrollViewer" MaxHeight="340"
+                                              VerticalScrollBarVisibility="Auto" CanContentScroll="True">
+                                    <ItemsControl x:Name="ScopeReductionProfilesList" ItemsSource="{Binding ScopeReductionProfiles}"
+                                                  VirtualizingPanel.IsVirtualizing="True"
+                                                  VirtualizingPanel.VirtualizationMode="Recycling">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="#344154" BorderThickness="0,1,0,0" Padding="2,5">
+                                                    <StackPanel>
+                                                    <WrapPanel VerticalAlignment="Center">
+                                                        <TextBlock Text="倍率名" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                                 Width="100" Height="26" VerticalContentAlignment="Center"
+                                                                 LostFocus="OnScopeProfileChanged"/>
+                                                        <Button Content="現在の形を登録" Click="OnCaptureScopeShapeClick"
+                                                                Padding="7,3" Margin="6,0,5,0"
+                                                                ToolTip="この倍率を画面に表示してから、範囲内の形状を登録します"/>
+                                                        <TextBlock Text="{Binding ShapeTemplateStatus}"
+                                                                   Foreground="#B6C2D2" VerticalAlignment="Center"/>
+                                                        <Button Content="削除" Click="OnRemoveScopeProfileClick"
+                                                                Padding="7,3" Margin="8,0,0,0"/>
+                                                    </WrapPanel>
+                                                    <Border BorderBrush="#344154" BorderThickness="1" Padding="5"
+                                                            Margin="0,5,0,0" HorizontalAlignment="Left">
+                                                        <Border.Style>
+                                                            <Style TargetType="{x:Type Border}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding ShapeTemplateSet}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Image Source="{Binding ShapeTemplatePreview}" Width="128" Height="128"
+                                                                   Stretch="Fill" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
+                                                            <TextBlock Text="白い輪郭が照合に使う形です。不要な表示や枠が含まれていないか確認してください。"
+                                                                       Foreground="#B6C2D2" TextWrapping="Wrap"
+                                                                       VerticalAlignment="Center" Margin="8,0,0,0" MaxWidth="260"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                                                        <TextBlock Text="対象ステップ" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                        <ComboBox Width="90" Height="26"
+                                                                  ItemsSource="{Binding DataContext.SequenceStepNumbers, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
+                                                                  SelectedItem="{Binding SelectedStepNumber}"
+                                                                  SelectionChanged="OnScopeStepSelectionChanged"/>
+                                                        <TextBlock Text="横を減らす (%)" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                                        <TextBox Text="{Binding SelectedStepHorizontalReductionPercent, UpdateSourceTrigger=LostFocus}"
+                                                                 Width="52" Height="26" VerticalContentAlignment="Center"/>
+                                                        <TextBlock Text="縦を減らす (%)" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                                        <TextBox Text="{Binding SelectedStepVerticalReductionPercent, UpdateSourceTrigger=LostFocus}"
+                                                                 Width="52" Height="26" VerticalContentAlignment="Center"/>
+                                                        <Button Content="このステップに設定" Click="OnSetScopeStepReductionClick"
+                                                                Padding="7,3" Margin="5,0,0,0"/>
+                                                    </WrapPanel>
+                                                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto"
+                                                                      CanContentScroll="True" Margin="0,3,0,0">
+                                                            <ItemsControl ItemsSource="{Binding StepReductions}"
+                                                                          VirtualizingPanel.IsVirtualizing="True"
+                                                                          VirtualizingPanel.VirtualizationMode="Recycling">
+                                                                <ItemsControl.ItemsPanel>
+                                                                    <ItemsPanelTemplate>
+                                                                        <VirtualizingStackPanel/>
+                                                                    </ItemsPanelTemplate>
+                                                                </ItemsControl.ItemsPanel>
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <WrapPanel VerticalAlignment="Center">
+                                                                    <TextBlock Text="ステップ" VerticalAlignment="Center" Margin="4,0,2,0"/>
+                                                                    <TextBlock Text="{Binding StepNumber}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                                    <TextBlock Text="横" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                                                    <TextBox Text="{Binding HorizontalReductionPercent, UpdateSourceTrigger=LostFocus}"
+                                                                             Width="52" Height="24" VerticalContentAlignment="Center"
+                                                                             LostFocus="OnScopeStepReductionChanged"/>
+                                                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="3,0,5,0"/>
+                                                                    <TextBlock Text="縦" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                                                    <TextBox Text="{Binding VerticalReductionPercent, UpdateSourceTrigger=LostFocus}"
+                                                                             Width="52" Height="24" VerticalContentAlignment="Center"
+                                                                             LostFocus="OnScopeStepReductionChanged"/>
+                                                                    <TextBlock Text="%" VerticalAlignment="Center" Margin="3,0,5,0"/>
+                                                                    <Button Content="削除" Click="OnRemoveScopeStepReductionClick"
+                                                                            Padding="5,2" Margin="0,0,6,0"/>
+                                                                        </WrapPanel>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="#1B2230" BorderBrush="#344154" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                    <TextBlock Text="再生トリガー（全シーケンス共通）"/>
+                    <ComboBox x:Name="TriggerTypeSelector" Height="30" SelectedValuePath="Tag"
+                              SelectionChanged="OnTriggerSettingsChanged">
+                        <ComboBoxItem Content="キーボードキー" Tag="Keyboard"/>
+                        <ComboBoxItem Content="変換後Xboxボタン" Tag="Gamepad"/>
+                    </ComboBox>
+                    <WrapPanel Margin="0,6,0,0">
+                        <Button x:Name="CaptureKeyButton" Content="同時押しキーを追加" Click="OnCaptureKeyClick" Padding="9,5"
+                                FontWeight="SemiBold" ToolTip="「キーボードキー」を選ぶと有効になります。押すキーを1つずつ登録します。"/>
+                        <Button x:Name="RemoveLastTriggerKeyButton" Content="キーを1つ削除" Click="OnRemoveLastTriggerKeyClick"
+                                Padding="9,5" Margin="4,0,0,0"/>
+                        <TextBlock x:Name="TriggerKeyText" Text="未設定" VerticalAlignment="Center" Margin="8,0,0,0"
+                                   FontWeight="SemiBold"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="KeyboardTriggerHelp" Text="「キーボードキー」を選択 →「同時押しキーを追加」→ キーを1つずつ登録。登録キーを全部同時に押します。"
+                               Foreground="#B6C2D2" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    <WrapPanel x:Name="GamepadTriggerPanel" Margin="0,6,0,0">
+                        <TextBlock Text="追加:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                        <ComboBox x:Name="GamepadButtonSelector" Height="30" MinWidth="155"
+                                  SelectedValuePath="Tag" SelectionChanged="OnTriggerSettingsChanged"
+                                  ToolTip="追加するボタンを選択。現在の割り当ては右側に表示されます。"/>
+                        <Button Content="同時押しボタンを追加" Click="OnAddGamepadTriggerButtonClick"
+                                Padding="9,5" Margin="5,0,0,0"/>
+                        <Button x:Name="RemoveLastGamepadTriggerButton" Content="ボタンを1つ削除"
+                                Click="OnRemoveLastGamepadTriggerButtonClick" Padding="9,5" Margin="4,0,0,0"/>
+                        <TextBlock x:Name="TriggerGamepadButtonText" Text="未設定"
+                                   VerticalAlignment="Center" Margin="8,0,0,0" FontWeight="SemiBold"/>
+                    </WrapPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="動作モード"/>
+                    <ComboBox x:Name="PlaybackModeSelector" Height="30" SelectedValuePath="Tag"
+                              SelectionChanged="OnTriggerSettingsChanged">
+                        <ComboBoxItem Content="ホールド" Tag="Hold"/>
+                        <ComboBoxItem Content="トグル" Tag="Toggle"/>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,0,12,0">
+                    <Button x:Name="StartButton" Content="再生" Click="OnStartClick" Padding="14,8"/>
+                    <Button x:Name="StopButton" Content="停止" Click="OnStopClick" IsEnabled="False" Padding="14,8"/>
+                </StackPanel>
+                <TextBlock Grid.Column="3" x:Name="TriggerModeHelp" Text="複数のキー／ボタンを登録した場合は、登録したものをすべて同時に押すと作動。ホールド: 押している間だけ再生。トグル: 同時押しするたびに開始／停止。"
+                           VerticalAlignment="Bottom" Foreground="#B6C2D2" TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <WrapPanel Grid.Row="0" Margin="0,0,0,6" VerticalAlignment="Center">
+                <TextBlock Text="RT＋LTホールド中のマウス上下デッドゾーン (%)"
+                           VerticalAlignment="Center" Margin="0,0,6,0"/>
+                <TextBox x:Name="SequenceMouseRightStickVerticalDeadzoneTextBox" Text="0"
+                         Width="64" Height="28" VerticalContentAlignment="Center"
+                         HorizontalContentAlignment="Right"
+                         TextChanged="OnSequenceMouseRightStickVerticalDeadzoneChanged"
+                         LostFocus="OnSequenceMouseRightStickVerticalDeadzoneLostFocus"
+                         ToolTip="0～99%。RTとLTを両方ホールドしている間だけ、マウスから変換された右スティックの上下入力に適用します。RT単独やトリガー未押下時、動作ステップには影響しません。数値を直接入力できます。"/>
+                <TextBlock Text="RT＋LT同時押し時のみ適用"
+                           VerticalAlignment="Center" Foreground="#B6C2D2" Margin="8,0,0,0"/>
+                <TextBlock Text="RT単独ホールド中のマウス入力減少率 (%)"
+                           VerticalAlignment="Center" Margin="16,0,6,0"/>
+                <TextBox x:Name="SequenceRtReductionTextBox" Text="0"
+                         Width="64" Height="28" VerticalContentAlignment="Center"
+                         HorizontalContentAlignment="Right"
+                         TextChanged="OnSequenceRtReductionChanged"
+                         LostFocus="OnSequenceRtReductionLostFocus"
+                         ToolTip="0～100%。RTだけを押している間、マウスから変換された右スティック入力だけを減らします。LTも押している間は適用しません。"/>
+                <TextBlock Text="RT単独中の上下デッドゾーン (%)"
+                           VerticalAlignment="Center" Margin="16,0,6,0"/>
+                <TextBox x:Name="SequenceRtVerticalDeadzoneTextBox" Text="0"
+                         Width="64" Height="28" VerticalContentAlignment="Center"
+                         HorizontalContentAlignment="Right"
+                         TextChanged="OnSequenceRtVerticalDeadzoneChanged"
+                         LostFocus="OnSequenceRtVerticalDeadzoneLostFocus"
+                         ToolTip="0～99%。RTだけを押している間、マウスから変換された右スティックの上下入力に追加適用します。RT＋LT同時押し中は適用しません。"/>
+            </WrapPanel>
+            <DockPanel Grid.Row="1" Margin="0,0,0,6">
+                <TextBlock Text="動作ステップ" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <CheckBox x:Name="RandomizeSequenceStepsCheckBox"
+                              Content="ステップに微小ランダム性を追加"
+                              IsChecked="False" Click="OnRandomizeSequenceStepsClick"
+                              VerticalAlignment="Center" Margin="0,0,12,0"
+                              ToolTip="再生ごとに各ステップの秒数へ0.001～0.009秒、横・縦出力率へ0.01～0.05ポイントを加算します"/>
+                    <TextBlock Text="全体出力率 (%)" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBox x:Name="GlobalStrengthTextBox" Text="50" Width="58" Height="28"
+                             VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
+                             ToolTip="0～100%。入力後「全ステップに適用」で全行へ設定"/>
+                    <Button Content="全ステップに適用" Click="OnApplyGlobalStrengthClick"
+                            Padding="8,4" Margin="6,0,10,0"/>
+                    <Button Content="ステップ追加" Click="OnAddStepClick" Padding="10,5"/>
+                    <Button Content="選択行を削除" Click="OnRemoveStepClick" Padding="10,5"/>
+                </StackPanel>
+            </DockPanel>
+            <DataGrid x:Name="StepsGrid" Grid.Row="2" ItemsSource="{Binding Steps}" AutoGenerateColumns="False"
+                      CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.CanContentScroll="True"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                      EnableRowVirtualization="True" MaxHeight="360"
+                      CellEditEnding="OnStepCellEditEnding" RowEditEnding="OnStepRowEditEnding"
+                      Background="#11151D" Foreground="#EDF2F7" RowBackground="#1B2230"
+                      AlternatingRowBackground="#202A3A" BorderBrush="#344154" HeadersVisibility="Column"
+                      CanUserSortColumns="False" AlternationCount="2" GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#344154" VerticalGridLinesBrush="#344154">
+                <DataGrid.Resources>
+                    <Style TargetType="{x:Type DataGridCell}">
+                        <Setter Property="Foreground" Value="#EDF2F7"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderBrush" Value="#344154"/>
+                        <Setter Property="Padding" Value="6,3"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#176B86"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style TargetType="{x:Type DataGridRow}">
+                        <Setter Property="Foreground" Value="#EDF2F7"/>
+                        <Setter Property="Background" Value="#1B2230"/>
+                        <Style.Triggers>
+                            <Trigger Property="AlternationIndex" Value="1">
+                                <Setter Property="Background" Value="#202A3A"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#176B86"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style x:Key="SequenceComboBoxItemStyle" TargetType="{x:Type ComboBoxItem}">
+                        <Setter Property="Foreground" Value="#EDF2F7"/>
+                        <Setter Property="Background" Value="#202A3A"/>
+                        <Setter Property="Padding" Value="6,3"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="#176B86"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="#176B86"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                    <Style x:Key="SequenceComboBoxStyle" TargetType="{x:Type ComboBox}">
+                        <Setter Property="Foreground" Value="#EDF2F7"/>
+                        <Setter Property="Background" Value="#202A3A"/>
+                        <Setter Property="BorderBrush" Value="#526176"/>
+                        <Setter Property="Padding" Value="4,2"/>
+                        <Setter Property="ItemContainerStyle" Value="{StaticResource SequenceComboBoxItemStyle}"/>
+                    </Style>
+                    <Style x:Key="SequenceCellTextStyle" TargetType="{x:Type TextBlock}">
+                        <Setter Property="Foreground" Value="#EDF2F7"/>
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                    </Style>
+                    <Style x:Key="SequenceEditTextStyle" TargetType="{x:Type TextBox}">
+                        <Setter Property="Foreground" Value="#EDF2F7"/>
+                        <Setter Property="Background" Value="#202A3A"/>
+                        <Setter Property="CaretBrush" Value="#FFFFFF"/>
+                        <Setter Property="BorderBrush" Value="#62D7FF"/>
+                        <Setter Property="Padding" Value="4,2"/>
+                    </Style>
+                    <Style TargetType="{x:Type DataGridColumnHeader}">
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                        <Setter Property="Background" Value="#202A3A"/>
+                        <Setter Property="BorderBrush" Value="#526176"/>
+                        <Setter Property="Padding" Value="8,6"/>
+                        <Setter Property="FontWeight" Value="SemiBold"/>
+                    </Style>
+                </DataGrid.Resources>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="#" Binding="{Binding Index}" IsReadOnly="True" Width="55"
+                                        ElementStyle="{StaticResource SequenceCellTextStyle}"/>
+                    <DataGridComboBoxColumn Header="方向" ItemsSource="{x:Static local:RightStickSequenceControl.DirectionOptionsStatic}"
+                                            DisplayMemberPath="Label" SelectedValuePath="Value"
+                                            SelectedValueBinding="{Binding Direction, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                            Width="*"
+                                            ElementStyle="{StaticResource SequenceComboBoxStyle}"
+                                            EditingElementStyle="{StaticResource SequenceComboBoxStyle}"/>
+                    <DataGridTextColumn Header="秒数" Binding="{Binding DurationSeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat=F2}"
+                                        Width="130" ElementStyle="{StaticResource SequenceCellTextStyle}"
+                                        EditingElementStyle="{StaticResource SequenceEditTextStyle}"/>
+                    <DataGridTextColumn Header="横出力率 (%)" Binding="{Binding HorizontalStrengthPercent, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat=F2}"
+                                        Width="125" ElementStyle="{StaticResource SequenceCellTextStyle}"
+                                        EditingElementStyle="{StaticResource SequenceEditTextStyle}"/>
+                    <DataGridTextColumn Header="縦出力率 (%)" Binding="{Binding VerticalStrengthPercent, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat=F2}"
+                                        Width="125" ElementStyle="{StaticResource SequenceCellTextStyle}"
+                                        EditingElementStyle="{StaticResource SequenceEditTextStyle}"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+
+        <TextBlock Grid.Row="4" x:Name="SequenceStatusText" Margin="0,10,0,0"
+                   Foreground="#B6C2D2" TextWrapping="Wrap"
+                   Text="仮想パッドを接続してから再生してください。各ステップの横・縦出力率は0～100%で、小数点以下2桁まで個別設定できます。Xboxボタントリガーはキー割り当て後の変換出力も検出します。"/>
+    </Grid>
+    </ScrollViewer>
+</UserControl>

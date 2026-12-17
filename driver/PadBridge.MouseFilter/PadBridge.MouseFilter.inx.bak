@@ -1,0 +1,128 @@
+﻿;/*++
+;
+; Copyright (c) Microsoft Corporation.  All rights reserved.
+;
+; Module Name:
+;    PadBridge.MouseFilter.inf
+;
+; Abstract:
+;    Installation inf for the Device that needs filtering adapter.
+;
+; Important:
+;    This INF depends on features for the Driver Store DIRIDs which are available starting Windows 10 1709
+;
+;--*/
+
+[Version]
+Signature="$Windows NT$"
+Provider=%ProviderName%
+ClassGUID={4D36E96F-E325-11CE-BFC1-08002BE10318}
+Class=Mouse
+DriverVer=02/05/2008, 1.0.0.0
+CatalogFile=KmdfSamples.cat
+PnpLockdown=1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskId1%,,,
+
+[SourceDisksFiles]
+PadBridge.MouseFilter.sys = 1
+
+;
+; Driver information
+;
+
+[Manufacturer]
+%MfgName% = Standard,NT$ARCH$.10.0...16299
+
+[Standard.NT$ARCH$.10.0...16299]
+; Add verified physical-mouse hardware IDs here before building a package.
+; Do not use a catch-all mouse compatible ID: it can attach the filter to
+; touchpads, remote-input devices, and recovery mice.
+%PadBridge.MouseFilter.DeviceDesc% = PadBridge.MouseFilter, HID\VID_19F5&PID_FE24&REV_0115&MI_02&Col02
+
+;
+; General installation section
+;
+
+[PadBridge.MouseFilter.NT]
+; Reuse the HID mouse stack and add this filter only to the selected device.
+Include=msmouse.inf
+Needs=HID_Mouse_Inst.NT
+
+; Copy the driver over
+CopyFiles=PadBridge.MouseFilter.CopyFiles
+
+
+;
+; File sections
+;
+
+[PadBridge.MouseFilter.CopyFiles]
+PadBridge.MouseFilter.sys
+
+
+;
+; Service Installation
+;
+
+[PadBridge.MouseFilter.NT.Services]
+AddService = PadBridge.MouseFilter,  , PadBridge.MouseFilter_Service_Inst
+Include=msmouse.inf
+Needs=HID_Mouse_Inst.NT.Services
+
+[PadBridge.MouseFilter_Service_Inst]
+DisplayName    = %PadBridge.MouseFilter.SvcDesc%
+ServiceType    = 1                  ; SERVICE_KERNEL_DRIVER
+StartType      = 3                  ; SERVICE_DEMAND_START
+ErrorControl   = 0                  ; SERVICE_ERROR_IGNORE
+ServiceBinary  = %13%\PadBridge.MouseFilter.sys
+
+[PadBridge.MouseFilter.NT.HW]
+; Add the device upper filter
+AddReg = PadBridge.MouseFilter.HW.AddReg
+
+; run the directives need by the port driver
+Include=msmouse.inf
+Needs=HID_Mouse_Inst.NT.HW
+
+[PadBridge.MouseFilter.HW.AddReg]
+HKR,,"UpperFilters",0x00010000,"PadBridge.MouseFilter"
+
+
+[PadBridge.MouseFilter.NT.Wdf]
+KmdfService = PadBridge.MouseFilter, PadBridge.MouseFilter_wdfsect
+
+[PadBridge.MouseFilter_wdfsect]
+KmdfLibraryVersion = $KMDFVERSION$
+
+
+[Strings]
+
+;
+; Non-Localizable Strings
+;
+
+REG_SZ         = 0x00000000
+REG_MULTI_SZ   = 0x00010000
+REG_EXPAND_SZ  = 0x00020000
+REG_BINARY     = 0x00000001
+REG_DWORD      = 0x00010001
+
+;
+; Localizable Strings
+;
+
+ProviderName = "TODO-Set-Provider"
+MfgName      = "TODO-Set-Manufacturer"
+
+PadBridge.MouseFilter.DeviceDesc = "PadBridge Test Mouse Filter Device"
+
+; Make sure the service description is unique to avoid collision with another INF.
+PadBridge.MouseFilter.SvcDesc = "PadBridge Mouse Filter Test Driver"
+
+DiskId1 = "Mouse Filter Install Disk"
+

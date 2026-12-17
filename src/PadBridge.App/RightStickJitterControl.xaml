@@ -1,0 +1,72 @@
+<UserControl x:Class="PadBridge.App.RightStickJitterControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="500">
+    <Grid Margin="16">
+        <StackPanel>
+            <TextBlock Text="右スティック ジッター" FontSize="20" FontWeight="SemiBold"/>
+            <TextBlock Margin="0,0,0,14"
+                       Text="選択したXboxボタンを押している間、マウス入力側または右スティック出力側に揺れを加えます。"
+                       Foreground="#B6C2D2" TextWrapping="Wrap"/>
+
+            <Border Background="#1B2230" BorderBrush="#344154" BorderThickness="1" CornerRadius="6" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="作動条件" FontWeight="SemiBold"/>
+                    <CheckBox x:Name="EnabledCheck" Content="ジッターを有効にする" IsChecked="False"
+                              Margin="0,8,0,4" Checked="OnSettingsChanged" Unchecked="OnSettingsChanged"/>
+                    <TextBlock Text="変換後Xboxボタンをホールドしている間だけ作動" Foreground="#B6C2D2" Margin="0,4,0,8"/>
+                    <ComboBox x:Name="GamepadButtonSelector" Width="240" HorizontalAlignment="Left" Height="30"
+                              SelectedValuePath="Tag" SelectionChanged="OnTriggerButtonChanged"/>
+
+                    <TextBlock Text="揺れを加える場所" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                    <ComboBox x:Name="ModeSelector" Width="330" HorizontalAlignment="Left" Height="30" Margin="0,6,0,0"
+                              SelectedValuePath="Tag" SelectionChanged="OnSettingsChanged">
+                        <ComboBoxItem Content="右スティック出力に直接加える" Tag="StickOutput"/>
+                        <ComboBoxItem Content="マウス入力に加えて右スティックへ変換" Tag="MouseInput"/>
+                    </ComboBox>
+                    <TextBlock x:Name="ModeHelpText" Foreground="#B6C2D2" Margin="0,4,0,0"
+                               Text="右スティック出力へ直接揺れを加えます。マウス感度・カーブの影響を受けません。"
+                               TextWrapping="Wrap"/>
+
+                    <Separator Margin="0,16,0,12"/>
+                    <TextBlock Text="揺れ方" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="PatternSelector" Width="300" HorizontalAlignment="Left" Height="30" Margin="0,6,0,0"
+                              SelectedValuePath="Tag" SelectionChanged="OnSettingsChanged">
+                        <ComboBoxItem Content="右上 ⇄ 左下" Tag="Diagonal"/>
+                        <ComboBoxItem Content="8方向を順番に循環" Tag="EightDirections"/>
+                    </ComboBox>
+
+                    <Separator Margin="0,16,0,12"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="StrengthLabel" Text="揺れの強さ" VerticalAlignment="Center"/>
+                        <Slider x:Name="StrengthSlider" Grid.Column="1" Minimum="1" Maximum="100" Value="10"
+                                TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSettingsChanged"/>
+                        <TextBlock x:Name="StrengthValueText" Grid.Column="2" Text="10%" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="70"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="方向切替速度" VerticalAlignment="Center"/>
+                        <Slider x:Name="SpeedSlider" Grid.Column="1" Minimum="1" Maximum="120" Value="8"
+                                TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="OnSettingsChanged"/>
+                        <TextBlock x:Name="SpeedValueText" Grid.Column="2" Text="8 /秒" HorizontalAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+
+                    <TextBlock x:Name="JitterStatusText" Margin="0,16,0,0" Foreground="#B6C2D2"
+                               Text="仮想パッドを接続し、選択したボタンをホールドすると作動します。"
+                               TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

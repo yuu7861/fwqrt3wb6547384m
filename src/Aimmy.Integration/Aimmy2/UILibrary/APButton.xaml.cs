@@ -1,0 +1,24 @@
+﻿using Other;
+
+namespace Aimmy2.UILibrary
+{
+    /// <summary>
+    /// Interaction logic for APButton.xaml
+    /// </summary>
+    public partial class APButton : System.Windows.Controls.UserControl
+    {
+        public APButton(string Text, string? tooltip = null)
+        {
+            InitializeComponent();
+            ButtonTitle.Content = JapaneseLocalization.Translate(Text);
+
+            if (!string.IsNullOrEmpty(tooltip))
+            {
+                var tt = new System.Windows.Controls.ToolTip { Content = JapaneseLocalization.Translate(tooltip) };
+                if (TryFindResource("Tooltip") is System.Windows.Style style)
+                    tt.Style = style;
+                ToolTip = tt;
+            }
+        }
+    }
+}

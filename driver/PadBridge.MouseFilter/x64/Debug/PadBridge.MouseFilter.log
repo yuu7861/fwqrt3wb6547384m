@@ -1,0 +1,25 @@
+﻿  Building 'PadBridge.MouseFilter' with toolset 'WindowsKernelModeDriver10.0' and the 'Windows Driver' target platform.
+  Stamping x64\Debug\PadBridge.MouseFilter.inf
+  Stamping [Version] section with DriverVer=10/23/2026,14.3.53.854
+  PadBridge.MouseFilter.vcxproj -> C:\Users\yuu\OneDrive\Desktop\PadBridge2\PadBridge3\driver\PadBridge.MouseFilter\x64\Debug\PadBridge.MouseFilter.sys
+  Done Adding Additional Store
+  Successfully signed: C:\Users\yuu\OneDrive\Desktop\PadBridge2\PadBridge3\driver\PadBridge.MouseFilter\x64\Debug\PadBridge.MouseFilter.sys
+  
+  .........................
+  Signability test complete.
+  
+  Errors:
+  None
+  
+  Warnings:
+  None
+  
+  Catalog generation complete.
+  C:\Users\yuu\OneDrive\Desktop\PadBridge2\PadBridge3\driver\PadBridge.MouseFilter\x64\Debug\PadBridge.MouseFilter\kmdfsamples.cat
+  Set catalog attribute.
+  WdkVersion: 10.0.26100.0
+  Set catalog attribute.
+  WdkAssemblyVersion: 10.0.28000.2526
+  Done Adding Additional Store
+  Successfully signed: x64\Debug\PadBridge.MouseFilter\kmdfsamples.cat
+  

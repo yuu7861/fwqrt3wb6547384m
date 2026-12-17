@@ -1,0 +1,607 @@
+﻿<Window x:Class="PadBridge.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:PadBridge.App"
+        xmlns:aimmy="clr-namespace:Aimmy2;assembly=YmmiaV2"
+        Title="PadBridge — Input Studio" Icon="pack://application:,,,/Assets/PadBridge.ico" Height="860" Width="1180" MinHeight="700" MinWidth="900"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="#EDF2F7" WindowStartupLocation="CenterScreen" Closed="OnClosed">
+    <Window.Resources>
+        <SolidColorBrush x:Key="PanelBrush" Color="#1B2230"/><SolidColorBrush x:Key="PanelAltBrush" Color="#202A3A"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#344154"/><SolidColorBrush x:Key="MutedBrush" Color="#9AA8BC"/><SolidColorBrush x:Key="CardMutedBrush" Color="#B6C2D2"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#62D7FF"/><SolidColorBrush x:Key="PrimaryButtonBrush" Color="#176B86"/><SolidColorBrush x:Key="GreenBrush" Color="#74E09C"/>
+        <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#11151D"/><SolidColorBrush x:Key="ForegroundBrush" Color="#EDF2F7"/><SolidColorBrush x:Key="AccentForegroundBrush" Color="#181D27"/>
+        <Style TargetType="TextBlock"><Setter Property="Foreground" Value="#EDF2F7"/><Setter Property="Margin" Value="0,0,0,6"/></Style>
+        <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="#B6C2D2"/><Setter Property="FontSize" Value="12"/></Style>
+        <Style x:Key="OuterMutedText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/><Setter Property="FontSize" Value="12"/></Style>
+        <Style x:Key="PageTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="24"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="15"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,8"/></Style>
+        <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="{DynamicResource PanelBrush}"/><Setter Property="TextElement.Foreground" Value="#EDF2F7"/><Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="16"/><Setter Property="Margin" Value="0,0,0,12"/></Style>
+        <Style TargetType="Button"><Setter Property="Padding" Value="14,9"/><Setter Property="Margin" Value="0,0,8,0"/><Setter Property="Background" Value="{DynamicResource PanelAltBrush}"/><Setter Property="Foreground" Value="#EDF2F7"/><Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/><Setter Property="BorderThickness" Value="1"/></Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#EDF2F7"/>
+            <Setter Property="Background" Value="#202A3A"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="CheckBoxBorder"
+                                    Width="17" Height="17" Margin="0,0,8,0"
+                                    CornerRadius="3"
+                                    Background="{TemplateBinding Background}"
+                                    BorderBrush="#8290A3"
+                                    BorderThickness="1">
+                                <Path x:Name="CheckMark"
+                                      Data="M 3,8 L 6.5,12 L 14,4"
+                                      Stroke="#11151D"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              ContentSource="Content"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="CheckBoxBorder" Property="BorderThickness" Value="2"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="#F3F6FA"/>
+            <Setter Property="Background" Value="#253246"/>
+            <Setter Property="BorderBrush" Value="#8794A8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="TextBoxBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TextBoxBorder" Property="BorderBrush" Value="#62D7FF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="TextBoxBorder" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Foreground" Value="#EDF2F7"/>
+            <Setter Property="Background" Value="#202A3A"/>
+            <Setter Property="BorderBrush" Value="#526176"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="PasswordBoxBorder" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="PasswordBoxBorder" Property="BorderBrush" Value="#62D7FF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PasswordBoxBorder" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#EDF2F7"/>
+            <Setter Property="Background" Value="#1B2230"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#344154"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#176B86"/>
+                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PresetSelectorItem" TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="#202A3A"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Style.Triggers>
+                <Trigger Property="IsHighlighted" Value="True">
+                    <Setter Property="Background" Value="#344154"/>
+                </Trigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PresetSelectorComboBox" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="#202A3A"/>
+            <Setter Property="BorderBrush" Value="#62D7FF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="4"/>
+                            <ToggleButton IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press" Focusable="False" Background="Transparent" BorderThickness="0">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Grid Background="Transparent">
+                                            <Path Data="M 0 0 L 4 4 L 8 0"
+                                                  Stroke="#FFFFFF" StrokeThickness="1.5"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                  Margin="0,0,10,0"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="8,3,28,3"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              TextElement.Foreground="#FFFFFF"/>
+                            <Popup x:Name="Popup"
+                                   Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Border Background="#202A3A" BorderBrush="#62D7FF" BorderThickness="1">
+                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}"
+                                                  SnapsToDevicePixels="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource PrimaryButtonBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentForegroundBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Style>
+        <Style x:Key="BindBtn" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="6,3"/><Setter Property="Margin" Value="3,1"/><Setter Property="MinWidth" Value="64"/></Style>
+        <Style x:Key="TargetGlyphButton" TargetType="Button"><Setter Property="Width" Value="52"/><Setter Property="Height" Value="42"/><Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,10,0"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Focusable" Value="False"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></ControlTemplate></Setter.Value></Setter></Style>
+        <Style TargetType="Slider"><Setter Property="Margin" Value="0,2,0,12"/></Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Foreground" Value="#F3F6FA"/>
+            <Setter Property="Background" Value="#253246"/>
+            <Setter Property="BorderBrush" Value="#8794A8"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="ComboBorder" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                    CornerRadius="3"/>
+                            <ToggleButton IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          ClickMode="Press" Focusable="False" Background="Transparent" BorderThickness="0">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Grid Background="Transparent">
+                                            <Path Data="M 0 0 L 4 4 L 8 0" Stroke="#EDF2F7" StrokeThickness="1.5"
+                                                  HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        </Grid>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter IsHitTestVisible="False"
+                                              Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              Margin="8,3,28,3" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                              TextElement.Foreground="#F3F6FA"/>
+                            <Popup x:Name="Popup" Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False" PopupAnimation="Slide">
+                                <Border Background="#202A3A" BorderBrush="#8794A8" BorderThickness="1">
+                                    <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" SnapsToDevicePixels="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ComboBorder" Property="BorderBrush" Value="#62D7FF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ComboBorder" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ProgressBar"><Setter Property="Height" Value="12"/><Setter Property="Margin" Value="0,2,0,10"/></Style>
+    </Window.Resources>
+    <Grid Margin="24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Image x:Name="BackgroundImageControl" Grid.RowSpan="4" Margin="-24" Stretch="UniformToFill" IsHitTestVisible="False" Visibility="Collapsed"/>
+        <Grid Margin="0,0,0,18"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel><TextBlock Style="{StaticResource PageTitle}" Text="PadBridge"/><TextBlock Style="{StaticResource OuterMutedText}" Text="キーボードとマウスを仮想 Xbox コントローラーへ変換する Input Studio"/><TextBlock x:Name="StatusText" Margin="0,10,0,0" Foreground="{DynamicResource AccentBrush}" FontWeight="SemiBold" Text="ViGEmBus を確認しています…"/></StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14,10" Margin="20,0,0,0" MinWidth="280"><StackPanel><TextBlock Style="{StaticResource MutedText}" Text="入力デバイス"/><TextBlock x:Name="DeviceStatusText" Text="マウス: 未検出" TextWrapping="Wrap"/></StackPanel></Border>
+        </Grid>
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="12" Margin="0,0,0,16"><ScrollViewer HorizontalScrollBarVisibility="Auto"><StackPanel Orientation="Horizontal"><TextBlock VerticalAlignment="Center" Margin="4,0,18,0" Foreground="{StaticResource CardMutedBrush}" Text="QUICK ACTIONS"/><ComboBox x:Name="PresetSelector" Width="190" Style="{StaticResource PresetSelectorComboBox}" FontWeight="SemiBold" ItemContainerStyle="{StaticResource PresetSelectorItem}" ToolTip="プリセットを切り替え" SelectionChanged="OnPresetSelectionChanged"/><Button x:Name="SaveButton" Content="保存" Click="OnSaveClick"/><Button x:Name="PresetActionsButton" Content="⋯" Width="38" Padding="4,6" ToolTip="プリセットの別名保存・名前変更・削除" Click="OnPresetActionsClick"><Button.ContextMenu><ContextMenu><MenuItem Header="別名で保存..." Click="OnSaveAsClick"/><MenuItem Header="名前を変更..." Click="OnRenamePresetClick"/><Separator/><MenuItem Header="削除" Click="OnDeletePresetClick"/></ContextMenu></Button.ContextMenu></Button><Button x:Name="ConnectButton" Style="{StaticResource PrimaryButton}" Content="仮想パッドを接続" Click="OnConnectClick"/><Button x:Name="LoadButton" Content="JSON読み込み" Click="OnLoadClick"/><Button x:Name="DetectMouseButton" Content="マウス検出" Click="OnDetectMouseClick"/><Button x:Name="CopyDeviceLogButton" Content="状態をコピー" Click="OnCopyDeviceLogClick"/><Button x:Name="InstallDriverButton" Content="ドライバーをインストール" Click="OnInstallDriverClick"/><Button x:Name="UninstallDriverButton" Content="ドライバーをアンインストール" Click="OnUninstallDriverClick"/><TextBlock x:Name="ActivePresetNameText" Text="Default" VerticalAlignment="Center" Foreground="#FFFFFF" Background="#344154" FontWeight="SemiBold" Padding="9,6" Margin="2,0,0,0"/></StackPanel></ScrollViewer></Border>
+        <TabControl Grid.Row="2" Background="Transparent" BorderBrush="{StaticResource BorderBrush}" Foreground="#EDF2F7">
+            <TabControl.Resources>
+                <Style TargetType="TabItem">
+                    <Setter Property="Foreground" Value="#EDF2F7"/>
+                    <Setter Property="Background" Value="#202A3A"/>
+                    <Setter Property="Padding" Value="14,8"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="TabItem">
+                                <Border x:Name="TabBorder"
+                                        Background="{TemplateBinding Background}"
+                                        BorderBrush="Transparent"
+                                        BorderThickness="0,0,0,2"
+                                        Padding="{TemplateBinding Padding}">
+                                    <ContentPresenter ContentSource="Header"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center"
+                                                      RecognizesAccessKey="True"
+                                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="TabBorder" Property="BorderBrush" Value="#62D7FF"/>
+                                        <Setter TargetName="TabBorder" Property="Background" Value="#29374A"/>
+                                    </Trigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="TabBorder" Property="Background" Value="#344154"/>
+                                    </Trigger>
+                                    <Trigger Property="IsEnabled" Value="False">
+                                        <Setter Property="Opacity" Value="0.55"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </TabControl.Resources>
+            <TabItem><TabItem.Header><TextBlock Text="変換設定" Foreground="#F3F6FA"/></TabItem.Header><ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,16,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="マウス → 右スティック"/>
+                            <TextBlock x:Name="SensitivityLabel" Text="感度"/>
+                            <Slider x:Name="SensitivitySlider" Minimum="0.001" Maximum="0.100" Value="0.030" TickFrequency="0.001" ValueChanged="OnSettingChanged"/>
+                            <TextBlock x:Name="DeadzoneLabel" Text="アンチデッドゾーン"/>
+                            <Slider x:Name="DeadzoneSlider" Minimum="0" Maximum="0.50" Value="0.18" ValueChanged="OnSettingChanged"/>
+                            <TextBlock x:Name="SmoothLabel" Text="スムージング"/>
+                            <Slider x:Name="SmoothSlider" Minimum="0.001" Maximum="0.12" Value="0.018" ValueChanged="OnSettingChanged"/>
+                            <TextBlock x:Name="RampLabel" Text="WASD ランプ"/>
+                            <Slider x:Name="RampSlider" Minimum="0.001" Maximum="0.12" Value="0.035" ValueChanged="OnSettingChanged"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionTitle}" Text="右スティック詳細"/><TextBlock Text="デッドゾーン (0～0.95)"/><TextBox x:Name="StickDeadzoneTextBox" Text="0" Width="90" Height="28" HorizontalAlignment="Left" VerticalContentAlignment="Center" LostFocus="OnStickDeadzoneLostFocus" KeyDown="OnStickDeadzoneKeyDown" ToolTip="0～0.95の範囲で入力できます。例: 0.005"/><WrapPanel><CheckBox x:Name="InvertXCheck" Content="X反転" Margin="0,0,16,4" Checked="OnStickCheckChanged" Unchecked="OnStickCheckChanged"/><CheckBox x:Name="InvertYCheck" Content="Y反転" Margin="0,0,16,4" Checked="OnStickCheckChanged" Unchecked="OnStickCheckChanged"/><CheckBox x:Name="SwapAxesCheck" Content="X/Y軸入替" Margin="0,0,16,4" Checked="OnStickCheckChanged" Unchecked="OnStickCheckChanged"/></WrapPanel><TextBlock Style="{StaticResource MutedText}" Text="レスポンスカーブ — 点をドラッグして編集"/><local:CurveEditor x:Name="CurveEditorControl" Height="260"/></StackPanel></Border></StackPanel>
+            </Grid></ScrollViewer></TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="エイム調整" Foreground="#F3F6FA"/></TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="AIM_MIN_STICK"/>
+                                <TextBlock Text="エイム補助の最小スティック出力。変換中に即時反映され、上部の「保存」で現在のプリセットに保存できます。"
+                                           Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock x:Name="AimAssistMinimumStickLabel" Text="AIM_MIN_STICK (0.006)"/>
+                                <Slider x:Name="AimAssistMinimumStickSlider" Minimum="0" Maximum="1.0" Value="0.006"
+                                        TickFrequency="0.001" ValueChanged="OnSettingChanged"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="RT診断" Foreground="#F3F6FA"/></TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="RT出力状態"/>
+                                <CheckBox x:Name="RtStatusOverlayEnabledCheckBox"
+                                          Content="画面右上にRT状態を常時表示する"
+                                          Checked="OnRtStatusOverlaySettingChanged"
+                                          Unchecked="OnRtStatusOverlaySettingChanged"
+                                          Margin="0,0,0,10"/>
+                                <TextBlock x:Name="RtOutputStateText" Text="変換を開始すると表示します"
+                                           FontSize="36" FontWeight="Bold" Foreground="{DynamicResource MutedBrush}"/>
+                                <TextBlock Text="ここに表示するのはPadBridgeが仮想パッドへ送るRT値です。ゲーム側の発砲結果ではありません。"
+                                           Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="入力と共有メモリ指示"/>
+                                <TextBlock x:Name="RtMappedInputText" Text="変換後RT入力: --"/>
+                                <TextBlock x:Name="RtInstructionText" Text="共有指示: --"/>
+                                <TextBlock x:Name="RtBridgeHealthText" Text="共有メモリ: --"/>
+                                <TextBlock x:Name="RtOverrideText" Text="上書き: --"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="SAB" Foreground="#F3F6FA"/></TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Simulate Analog Behavior"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="SABを有効にすると、マウス移動から変換した右スティック出力に出力率を適用します。左スティック方向キーの出力率とLT/RTの出力率・押し込み／戻り時間も設定できます。右スティック方向キーの傾きは「レイヤー / 割り当て」側で設定します。ABXY・LB/RB・スティック押し込みはデジタルボタンのため対象外です。" TextWrapping="Wrap"/>
+                                <CheckBox x:Name="SabEnabledCheck" Content="SABを有効にする" Foreground="#EDF2F7" FontWeight="SemiBold" Margin="0,12,0,8" Checked="OnSabEnabledChanged" Unchecked="OnSabEnabledChanged"/>
+                                <StackPanel x:Name="SabSettingsPanel" IsEnabled="False">
+                                    <TextBlock Text="プリセット"/>
+                                    <ComboBox x:Name="SabPresetCombo" Margin="0,0,0,10" SelectionChanged="OnSabPresetSelectionChanged">
+                                        <ComboBoxItem Content="カスタム設定" Tag="custom"/>
+                                        <ComboBoxItem Content="標準 100%" Tag="standard"/>
+                                        <ComboBoxItem Content="精密 55%" Tag="precision"/>
+                                        <ComboBoxItem Content="トリガー滑らか" Tag="smooth"/>
+                                        <ComboBoxItem Content="弱め 65%" Tag="reduced"/>
+                                    </ComboBox>
+                                    <TextBlock x:Name="SabLeftStickLabel" Text="左スティック方向キー出力率 (100%)"/>
+                                    <Slider x:Name="SabLeftStickSlider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="OnSabSettingChanged"/>
+                                    <TextBlock x:Name="SabRightStickLabel" Text="マウス → 右スティック出力率 (100%)"/>
+                                    <Slider x:Name="SabRightStickSlider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="OnSabSettingChanged"/>
+                                    <TextBlock x:Name="SabLeftTriggerLabel" Text="LT (100%)"/>
+                                    <Slider x:Name="SabLeftTriggerSlider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="OnSabSettingChanged"/>
+                                    <TextBlock x:Name="SabRightTriggerLabel" Text="RT (100%)"/>
+                                    <Slider x:Name="SabRightTriggerSlider" Minimum="0" Maximum="100" TickFrequency="1" ValueChanged="OnSabSettingChanged"/>
+                                    <TextBlock x:Name="SabRampLabel" Text="押し込み／戻り時間 (35 ms)"/>
+                                    <Slider x:Name="SabRampSlider" Minimum="0" Maximum="1" TickFrequency="0.01" ValueChanged="OnSabSettingChanged"/>
+                                    <TextBlock Style="{StaticResource MutedText}" Text="右スティック出力率はマウス移動を右スティックへ変換した値だけに適用され、右スティック方向キーの傾き率はレイヤー設定のまま独立しています。左スティック方向キーには左スティック出力率と変化時間が適用されます。変化時間はLT/RTにも適用されます。マウス→右スティックの平滑化は「変換設定」タブで調整します。" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="レイヤー / 割り当て" Foreground="#F3F6FA"/></TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="レイヤー"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="色付きレイヤーを選択して割り当てを編集します。ゲーム操作中のレイヤーは別に表示されます。" TextWrapping="Wrap"/>
+                                <WrapPanel x:Name="LayerSelectorPanel" Margin="0,8,0,4"/>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="編集中の色" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox x:Name="LayerColorCombo" Width="130" SelectionChanged="OnLayerColorChanged">
+                                        <ComboBoxItem Content="青" Tag="#0EA5E9"/>
+                                        <ComboBoxItem Content="緑" Tag="#22C55E"/>
+                                        <ComboBoxItem Content="赤" Tag="#EF4444"/>
+                                        <ComboBoxItem Content="黄" Tag="#EAB308"/>
+                                        <ComboBoxItem Content="紫" Tag="#A855F7"/>
+                                        <ComboBoxItem Content="橙" Tag="#F97316"/>
+                                        <ComboBoxItem Content="水色" Tag="#06B6D4"/>
+                                        <ComboBoxItem Content="桃" Tag="#EC4899"/>
+                                    </ComboBox>
+                                    <Button Content="＋ レイヤー追加" Click="OnAddLayerClick"/>
+                                </StackPanel>
+                                <Border Background="#151B25" CornerRadius="6" Padding="10,7" Margin="0,8,0,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Ellipse x:Name="RuntimeLayerColor" Width="12" Height="12" Fill="#64748B" Margin="0,0,8,0"/>
+                                        <TextBlock x:Name="RuntimeLayerIndicator" Text="待機中" FontWeight="SemiBold" Margin="0"/>
+                                    </StackPanel>
+                                </Border>
+                                <CheckBox x:Name="MouseToRightStickCheck" Content="マウス移動を右スティックに割り当てる" Foreground="#EDF2F7" FontWeight="SemiBold" Margin="0,8,0,0" Checked="OnMouseToRightStickChanged" Unchecked="OnMouseToRightStickChanged"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="割り当て"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="各コントローラーボタンやスティック方向の＋でキーやマウス入力を追加できます。同じ出力に複数の入力を割り当てたり、同じ入力を複数の出力に割り当てたりできます。右スティック方向キーは設定した傾き率で出力し、マウス→右スティックはキー割り当てとは独立して動作します。×で割り当てを解除します。レイヤー切替キーに切替元レイヤーのパッド割り当てがあれば、切替中もパッド入力を維持します。切替元にキー変換がある場合はその変換も適用し、キー変換をパッド割り当てより優先します。未割り当て入力はそのままゲームへ通ります。" TextWrapping="Wrap"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="全レイヤー共通"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="設定した入力で仮想パッドの接続と変換を停止します。この入力はパッド割り当てやレイヤー切替より優先されます。" TextWrapping="Wrap"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="緊急切断: Ctrl + Alt + F12。Ctrl + Alt + Delete はWindowsのセキュリティ画面専用のため、アプリから検出できません。この緊急キーは全レイヤー・全コンフィグ共通です。" TextWrapping="Wrap"/>
+                        <StackPanel x:Name="GlobalStopBindingPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="レイヤー切替"/>
+                        <StackPanel x:Name="LayerSwitchPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="マクロ"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="入力をホールド／トグルしてパッドボタンを連打できます。手順モードではボタンと遅延を組み合わせたり、割り当て済みキーの入力を記録できます。ランダム遅延は各遅延に0〜指定値の揺らぎを加えます。" TextWrapping="Wrap"/>
+                        <Button Content="＋ マクロ追加" HorizontalAlignment="Left" Margin="0,8,0,8" Click="OnAddMacroClick"/>
+                        <StackPanel x:Name="MacroBindingPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="キー入力 → キー入力"/>
+                        <TextBlock Style="{StaticResource MutedText}" Text="入力キーを別のキーとして送信します。同じ入力キーにパッド割り当てもある場合、キー変換を優先します。レイヤー切替キーと切替元レイヤーのパッド割り当ては併用できます。レイヤー切替にはホールド・トグル・一方通行があります。" TextWrapping="Wrap"/>
+                        <Button Content="＋ キー変換を追加" HorizontalAlignment="Left" Margin="0,8,0,8" Click="OnAddKeyboardOutputBindingClick"/>
+                        <StackPanel x:Name="KeyboardOutputBindingPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="フェイスボタン"/>
+                        <StackPanel x:Name="FacePanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="ショルダー / トリガー"/>
+                        <StackPanel x:Name="ShoulderPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="スティック押込 / メニュー"/>
+                        <StackPanel x:Name="ThumbMenuPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="D-Pad"/>
+                        <StackPanel x:Name="DpadPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="左スティック方向"/>
+                        <StackPanel x:Name="LStickPanel"/>
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="右スティック方向"/>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock x:Name="RightStickKeyStrengthLabel" Text="キー操作の傾き (100%)" Style="{StaticResource SectionTitle}"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="右スティック方向に割り当てたキー／マウス入力の傾きです。マウス移動を右スティックへ変換する感度とは独立しており、このレイヤーだけに適用されます。" TextWrapping="Wrap"/>
+                                <Slider x:Name="RightStickKeyStrengthSlider" Minimum="0" Maximum="100" Value="100" TickFrequency="1" ValueChanged="OnRightStickKeyStrengthChanged"/>
+                            </StackPanel>
+                        </Border>
+                        <StackPanel x:Name="RStickPanel"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="AIコンフィグ" Foreground="#F3F6FA"/></TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="自然文からコンフィグを作成"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="要望を入力すると gemini-3.5-flash-lite がコンフィグ案と説明を作成します。通常の割り当て（複数キーを同じコントローラーボタンに割り当てる設定を含む）、キー→キー変換、ホールド／トグル連打やボタン・遅延を組み合わせた手順マクロ、SABの有効化・出力率・変化時間も文章で依頼できます。新規作成か、上部で選択中のプリセットの編集を選べます。" TextWrapping="Wrap"/>
+                                <CheckBox x:Name="EditSelectedPresetWithAiCheck" Content="上部で選択中の既存プリセットをAIで編集" Margin="0,8,0,0"/>
+                                <TextBox x:Name="GeminiPromptInput" MinHeight="120" Margin="0,8,0,8" Padding="8" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                <Button x:Name="GeneratePresetButton" Content="AIでコンフィグを作成" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="OnGeneratePresetClick"/>
+                                <TextBlock x:Name="GeminiStatusText" Margin="0,8,0,8" Foreground="{StaticResource CardMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="選択中プリセットの説明"/>
+                                <TextBlock x:Name="SelectedPresetDescriptionText" Text="このプリセットにはAIによる説明がありません。" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="GeneratedPresetReview" Style="{StaticResource Card}" Visibility="Collapsed">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="生成内容の確認"/>
+                                <TextBlock x:Name="GeneratedPresetNameLabel" Text="プリセット名（AIが提案。保存前に編集できます）"/>
+                                <TextBox x:Name="GeneratedPresetNameInput" Margin="0,0,0,8" Padding="8,6"/>
+                                <TextBlock Text="AIによるコンフィグの説明"/>
+                                <TextBox x:Name="GeneratedPresetDescription" MinHeight="90" MaxHeight="220" Margin="0,0,0,10" Padding="8" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+                                <TextBlock Text="コンフィグJSON"/>
+                                <TextBox x:Name="GeneratedPresetPreview" MinHeight="260" MaxHeight="420" IsReadOnly="True" FontFamily="Consolas" FontSize="12" AcceptsReturn="True" TextWrapping="NoWrap" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button x:Name="AddGeneratedPresetButton" Content="この内容を新しいプリセットに追加" Style="{StaticResource PrimaryButton}" Click="OnAddGeneratedPresetClick"/>
+                                    <Button x:Name="UpdateGeneratedPresetButton" Content="選択中プリセットをこの内容で更新" Style="{StaticResource PrimaryButton}" Click="OnUpdateGeneratedPresetClick" Visibility="Collapsed"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="設定" Foreground="#F3F6FA"/></TabItem.Header>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16">
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="テーマカラー"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="アクセントカラーを変更します。ステータス表示や主要ボタンなどに反映されます。#RRGGBB形式で入力してください。" TextWrapping="Wrap"/>
+                                <TextBlock Text="色をクリックして選択"/>
+                                <WrapPanel x:Name="ThemeColorPalette" Margin="0,2,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Border x:Name="ThemeColorPreview" Width="32" Height="32" CornerRadius="5" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,10,0"/>
+                                    <TextBox x:Name="ThemeColorInput" Width="130" VerticalContentAlignment="Center" Padding="8,5" MaxLength="7" Text="#62D7FF"/>
+                                    <Button Content="適用" Click="OnApplyThemeColorClick"/>
+                                </StackPanel>
+                                <TextBlock x:Name="ThemeColorStatusText" Margin="0,8,0,0" Foreground="{StaticResource CardMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="アプリ背景色"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="画面全体のベース背景色を変更します。文字が読みやすいよう、背景色に合わせて文字色も自動調整します。" TextWrapping="Wrap"/>
+                                <TextBlock Text="色をクリックして選択"/>
+                                <WrapPanel x:Name="BackgroundColorPalette" Margin="0,2,0,8"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <Border x:Name="BackgroundColorPreview" Width="32" Height="32" CornerRadius="5" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,10,0"/>
+                                    <TextBox x:Name="BackgroundColorInput" Width="130" VerticalContentAlignment="Center" Padding="8,5" MaxLength="7" Text="#11151D"/>
+                                    <Button Content="適用" Click="OnApplyBackgroundColorClick"/>
+                                </StackPanel>
+                                <TextBlock x:Name="BackgroundColorStatusText" Margin="0,8,0,0" Foreground="{StaticResource CardMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="背景画像"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="画像を選ぶとアプリの背景に表示します。対応形式: PNG、JPEG、BMP。画像はこのPC内に保存されます。" TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,4">
+                                    <Button Content="画像を選択..." Click="OnChooseBackgroundImageClick"/>
+                                    <Button Content="画像を解除" Click="OnClearBackgroundImageClick"/>
+                                    <TextBlock x:Name="BackgroundImageNameText" VerticalAlignment="Center" Text="画像未設定" TextTrimming="CharacterEllipsis" MaxWidth="380"/>
+                                </StackPanel>
+                                <TextBlock x:Name="BackgroundBlurLabel" Text="ぼかし: 0%"/>
+                                <Slider x:Name="BackgroundBlurSlider" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="False" ValueChanged="OnBackgroundBlurChanged"/>
+                                <TextBlock x:Name="BackgroundImageStatusText" Foreground="{StaticResource CardMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Gemini APIキー"/>
+                                <TextBlock Style="{StaticResource MutedText}" Text="キーはこのWindowsユーザー専用に暗号化して保存します。失敗やタイムアウト時は登録キーを順に試します。" TextWrapping="Wrap"/>
+                                <DockPanel Margin="0,8,0,8">
+                                    <Button DockPanel.Dock="Right" Content="キーを追加" Click="OnAddGeminiKeyClick"/>
+                                    <PasswordBox x:Name="GeminiApiKeyInput" MinWidth="360" Padding="8,6" VerticalContentAlignment="Center"/>
+                                </DockPanel>
+                                <StackPanel x:Name="GeminiApiKeyList"/>
+                                <TextBlock x:Name="GeminiApiKeyStatusText" Margin="0,8,0,0" Foreground="{StaticResource CardMutedBrush}" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="ライブモニター" Foreground="#F3F6FA"/></TabItem.Header><ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,16,4,16"><Grid><Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource SectionTitle}" Text="入力状態"/><TextBlock x:Name="HzText" Foreground="{DynamicResource AccentBrush}" Text="ポーリング: -- Hz"/><TextBlock Text="左スティック X"/><ProgressBar x:Name="LeftXBar" Minimum="-1" Maximum="1"/><TextBlock Text="左スティック Y"/><ProgressBar x:Name="LeftYBar" Minimum="-1" Maximum="1"/><TextBlock Text="右スティック X"/><ProgressBar x:Name="RightXBar" Minimum="-1" Maximum="1"/><TextBlock Text="右スティック Y"/><ProgressBar x:Name="RightYBar" Minimum="-1" Maximum="1"/><TextBlock Text="押されているボタン" Margin="0,12,0,4"/><TextBlock x:Name="ButtonsText" Text="なし" TextWrapping="Wrap" FontSize="16" Foreground="{StaticResource GreenBrush}"/></StackPanel></Border></Grid></ScrollViewer></TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="右スティック" Foreground="#F3F6FA"/></TabItem.Header><local:RightStickSequenceControl x:Name="RightStickSequence"/></TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="ジッター" Foreground="#F3F6FA"/></TabItem.Header><local:RightStickJitterControl x:Name="RightStickJitter"/></TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="リコイル解析" Foreground="#F3F6FA"/></TabItem.Header><local:RecoilAnalysisControl x:Name="RecoilAnalysis"/></TabItem>
+            <TabItem><TabItem.Header><TextBlock Text="Aimmy" Foreground="#F3F6FA"/></TabItem.Header>
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Style="{StaticResource Card}" Padding="12" Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="照準移動の出力先" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <ComboBox x:Name="AimmyMovementModeSelector" Width="260" SelectedIndex="0"
+                                      SelectionChanged="OnAimmyMovementModeChanged">
+                                <ComboBoxItem Content="Aimmyのマウス移動（従来）"/>
+                                <ComboBoxItem Content="PadBridgeの右スティック"/>
+                            </ComboBox>
+                            <TextBlock Style="{StaticResource MutedText}" Text="右スティック出力は変換中のみ有効です。" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <aimmy:MainWindow x:Name="AimmyControl" Grid.Row="1"
+                                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <TextBlock Grid.Row="3" Style="{StaticResource OuterMutedText}" Margin="0,14,0,0" Text="選択中レイヤーのパッド割り当て入力だけが変換され、未割り当て入力はそのままゲームへ通ります。設定は保存ボタン、またはアプリ終了時に保存されます。" TextWrapping="Wrap"/>
+    </Grid>
+</Window>

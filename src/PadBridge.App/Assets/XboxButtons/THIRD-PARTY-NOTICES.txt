@@ -1,0 +1,16 @@
+Xbox Series X button prompts
+----------------------------
+Artwork by Nicolae (Xelu) Berbece, from the "Free Keyboard and Controller
+Prompts Pack" (Xbox Series X set).
+
+Source: https://opengameart.org/content/free-keyboard-and-controllers-prompts-pack
+The pack's Readme.txt dedicates its assets to the public domain under CC0 1.0.
+The original author says attribution is optional; credit is included here.
+
+Xbox Guide mark
+---------------
+The Xbox mark path used for the Guide glyph is from
+Pictogrammers/Material Design Icons, microsoft-xbox.svg:
+https://github.com/Templarian/MaterialDesign/blob/master/svg/microsoft-xbox.svg
+
+The icon is licensed under Apache License 2.0. See APACHE-2.0.txt.

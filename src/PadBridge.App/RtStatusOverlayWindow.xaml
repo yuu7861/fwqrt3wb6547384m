@@ -1,0 +1,19 @@
+<Window x:Class="PadBridge.App.RtStatusOverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="290" Height="82"
+        WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent"
+        ShowInTaskbar="False" ShowActivated="False"
+        Topmost="True" Focusable="False"
+        SourceInitialized="OnSourceInitialized">
+    <Border Background="#E611151D" BorderBrush="#8062D7FF" BorderThickness="1"
+            CornerRadius="8" Padding="12">
+        <StackPanel>
+            <TextBlock x:Name="StateText" Text="RT 待機中" FontSize="24"
+                       FontWeight="Bold" Foreground="#B6C2D2"/>
+            <TextBlock x:Name="DetailText" Text="変換を開始すると状態を表示します"
+                       FontSize="12" Foreground="#EDF2F7"/>
+        </StackPanel>
+    </Border>
+</Window>
