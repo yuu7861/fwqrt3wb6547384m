@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boost Proxy</title>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        body { 
+            background: linear-gradient(135deg, #0f111a 0%, #1a1d2e 100%); 
+            color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; 
+        }
+        .container { width: 100%; max-width: 500px; animation: fadeIn 0.6s ease-out; }
+        .card { 
+            background: rgba(22, 25, 37, 0.8); backdrop-filter: blur(10px); padding: 30px; border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1); text-align: center; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        h2 { color: #00bfff; margin: 0 0 10px; background: linear-gradient(to right, #00bfff, #00ffcc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        p { color: #8a8f9d; font-size: 14px; margin-bottom: 25px; }
+        input { 
+            width: 100%; padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid #23283b; border-radius: 6px; 
+            color: #fff; font-size: 16px; text-align: center; box-sizing: border-box; text-transform: uppercase; margin-bottom: 20px; transition: 0.3s;
+        }
+        input:focus { border-color: #00bfff; outline: none; box-shadow: 0 0 10px rgba(0, 191, 255, 0.2); }
+        button { 
+            width: 100%; padding: 12px; background: linear-gradient(to right, #00bfff, #007bff); border: none; 
+            border-radius: 6px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: transform 0.2s, filter 0.2s;
+        }
+        button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+        #msg { margin-top: 15px; font-size: 14px; font-weight: bold; height: 20px; }
+        .acc-list { background: rgba(22, 25, 37, 0.8); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 20px; }
+        .acc-list h3 { margin: 0 0 15px; color: #00bfff; font-size: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .acc-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); animation: fadeIn 0.4s ease-out; }
+        .acc-name { font-weight: bold; }
+        .acc-xuid { font-size: 12px; color: #8a8f9d; display: block; }
+        .unlink-btn { background: #ff4500; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: 12px; transition: 0.2s; }
+        .unlink-btn:hover { background: #ff6347; }
+        .help { margin-top: 20px; font-size: 13px; color: #8a8f9d; cursor: pointer; transition: 0.2s; }
+        .help:hover { color: #00bfff; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <h2>Boost Proxy</h2>
+        <p>Enter your identity code</p>
+        <input type="text" id="identityCode" placeholder="BST-XXXXX" maxlength="9">
+        <button onclick="submitLink()">Verify Identity</button>
+        <div id="msg"></div>
+        <div class="help" onclick="window.open('https://discord.gg/gvggmwwMv','_blank')">Need help? Join our discord</div>
+    </div>
+
+    <div class="acc-list">
+        <h3>Linked Accounts <span id="linkCount" style="float: right;">0/3</span></h3>
+        <div id="accountsContainer"></div>
+    </div>
+</div>
+
+<script>
+async function checkAuth() {
+    try {
+        const r = await fetch('/api/auth/me');
+        const d = await r.json();
+        if (!d.loggedIn) window.location.href = '/login';
+        else loadLinkedAccounts();
+    } catch (e) { window.location.href = '/login'; }
+}
+
+async function loadLinkedAccounts() {
+    const container = document.getElementById('accountsContainer');
+    const countSpan = document.getElementById('linkCount');
+    try {
+        const res = await fetch('/api/linked-accounts');
+        const data = await res.json();
+        container.innerHTML = '';
+        const list = data.accounts || [];
+        countSpan.innerText = list.length + '/3';
+        if (list.length === 0) container.innerHTML = '<div style="color:#8a8f9d;text-align:center;padding:10px;">No profiles linked.</div>';
+        list.forEach(acc => {
+            const item = document.createElement('div');
+            item.className = 'acc-item';
+            item.innerHTML = `<div class="acc-info"><span class="acc-name">${acc.name}</span><span class="acc-xuid">XUID: ${acc.xuid}</span></div><button class="unlink-btn" onclick="unlinkAccount('${acc.xuid}')">Unlink</button>`;
+            container.appendChild(item);
+        });
+    } catch (err) { container.innerHTML = '<div style="color:#ff4500;">Error syncing.</div>'; }
+}
+
+async function submitLink() {
+    const code = document.getElementById('identityCode').value;
+    const msgDiv = document.getElementById('msg');
+    msgDiv.style.color = '#8a8f9d'; msgDiv.innerText = 'Processing...';
+    try {
+        const res = await fetch('/api/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+        const data = await res.json();
+        if (res.ok) { msgDiv.style.color = '#00ff7f'; msgDiv.innerText = data.message; document.getElementById('identityCode').value = ''; loadLinkedAccounts(); }
+        else { msgDiv.style.color = '#ff4500'; msgDiv.innerText = data.error; }
+    } catch (err) { msgDiv.style.color = '#ff4500'; msgDiv.innerText = 'Connection error.'; }
+}
+
+async function unlinkAccount(xuid) {
+    if (!confirm('Unlink this account?')) return;
+    try {
+        const res = await fetch('/api/unlink', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ xuid }) });
+        if (res.ok) loadLinkedAccounts();
+        else alert('Failed to unlink.');
+    } catch (err) { alert('Connectivity failure.'); }
+}
+
+window.onload = checkAuth;
+</script>
+</body>
+</html>

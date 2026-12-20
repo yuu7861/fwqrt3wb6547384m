@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boost Proxy</title>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        body { 
+            background: radial-gradient(circle at center, #1a1d2e 0%, #0f111a 100%); 
+            color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0;
+        }
+        .card { 
+            background: rgba(22, 25, 37, 0.7); backdrop-filter: blur(15px); padding: 40px; border-radius: 16px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5); animation: fadeIn 0.5s ease-out;
+        }
+        h2 { 
+            color: #00bfff; margin-bottom: 25px; font-weight: 300; letter-spacing: 1px;
+            background: linear-gradient(to right, #00bfff, #00ffcc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        input { 
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.3); border: 1px solid #23283b; border-radius: 8px; 
+            color: #fff; font-size: 16px; box-sizing: border-box; margin-bottom: 15px; transition: 0.3s;
+        }
+        input:focus { border-color: #00bfff; outline: none; box-shadow: 0 0 15px rgba(0, 191, 255, 0.2); }
+        button { 
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #00bfff, #007bff); border: none; 
+            border-radius: 8px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+            transition: transform 0.2s, filter 0.2s;
+        }
+        button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+        button:active { transform: translateY(0); }
+        #msg { margin-top: 15px; font-size: 14px; font-weight: bold; height: 20px; }
+        a { color: #00bfff; text-decoration: none; font-size: 14px; display: inline-block; margin-top: 20px; opacity: 0.8; transition: 0.3s; }
+        a:hover { opacity: 1; text-decoration: underline; }
+        .info-btn { background: rgba(255,255,255,0.05); }
+        .info-btn:hover { background: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Boost Proxy</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="submitLogin()">Authenticate</button>
+        <button class="info-btn" onclick="window.location.href='info.html'">Info</button>
+        <div id="msg"></div>
+        <a href="/register">Need an account? Register</a>
+    </div>
+
+    <script>
+        async function submitLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const msgDiv = document.getElementById('msg');
+            msgDiv.innerText = 'Authenticating...';
+            msgDiv.style.color = '#fff';
+            
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (response.ok) {
+                    msgDiv.style.color = '#00ff7f';
+                    msgDiv.innerText = 'Authenticated. Redirecting...';
+                    setTimeout(() => window.location.href = '/', 1000);
+                } else {
+                    msgDiv.style.color = '#ff4500';
+                    msgDiv.innerText = data.error;
+                }
+            } catch (err) {
+                msgDiv.style.color = '#ff4500';
+                msgDiv.innerText = 'Network connectivity failure.';
+            }
+        }
+    </script>
+</body>
+</html>

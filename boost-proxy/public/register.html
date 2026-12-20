@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boost Proxy | Register</title>
+    <style>
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        body { 
+            background: linear-gradient(160deg, #0f111a 0%, #1a1d2e 100%); 
+            color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0;
+        }
+        .card { 
+            background: rgba(22, 25, 37, 0.8); backdrop-filter: blur(12px); padding: 40px; border-radius: 20px; 
+            border: 1px solid rgba(255, 255, 255, 0.05); width: 100%; max-width: 420px; text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6); animation: slideDown 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        h2 { margin: 0 0 15px; background: linear-gradient(to right, #00bfff, #00ffcc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .info { font-size: 13px; color: #b7c0d8; margin-bottom: 25px; line-height: 1.5; padding: 15px; border-radius: 10px; background: rgba(0,191,255,0.05); }
+        input { 
+            width: 100%; padding: 14px; background: rgba(0,0,0,0.3); border: 1px solid #23283b; border-radius: 10px; 
+            color: #fff; font-size: 15px; box-sizing: border-box; margin-bottom: 12px; transition: 0.3s;
+        }
+        input:focus { border-color: #00bfff; outline: none; background: rgba(0,0,0,0.5); }
+        button { 
+            width: 100%; padding: 14px; background: linear-gradient(90deg, #00bfff, #007bff); border: none; 
+            border-radius: 10px; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 5px;
+        }
+        button:hover { filter: brightness(1.15); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,191,255,0.3); }
+        #msg { margin-top: 20px; font-size: 14px; font-weight: 600; min-height: 20px; }
+        a { color: #00bfff; text-decoration: none; font-size: 14px; transition: 0.3s; display: inline-block; margin-top: 20px; }
+        a:hover { text-decoration: underline; color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Boost Proxy</h2>
+        <div class="info">
+            Purchase a registration key via our Discord to gain access.<br>
+            <strong>€5.99/mo</strong> or <strong>€15 Lifetime</strong>.<br>
+            <a href="https://discord.gg/cQpApu67E" target="_blank">Join Discord Server</a>
+        </div>
+
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <input type="text" id="key" placeholder="Registration Key (KEY-XXXXX)">
+        
+        <button onclick="submitRegister()">Create Account</button>
+        <div id="msg"></div>
+        <a href="/login">Already registered? Log In</a>
+    </div>
+
+    <script>
+        async function submitRegister() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const key = document.getElementById('key').value;
+            const msgDiv = document.getElementById('msg');
+            
+            msgDiv.innerText = 'Registering...';
+            msgDiv.style.color = '#fff';
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, key })
+                });
+                const data = await response.json();
+                
+                if (response.ok) {
+                    msgDiv.style.color = '#00ff7f';
+                    msgDiv.innerText = 'Success! Redirecting...';
+                    setTimeout(() => window.location.href = '/login', 1500);
+                } else {
+                    msgDiv.style.color = '#ff4500';
+                    msgDiv.innerText = data.error;
+                }
+            } catch (err) {
+                msgDiv.style.color = '#ff4500';
+                msgDiv.innerText = 'Network connectivity failure.';
+            }
+        }
+    </script>
+</body>
+</html>

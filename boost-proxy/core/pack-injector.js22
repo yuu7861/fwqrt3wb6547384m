@@ -1,0 +1,368 @@
+/**
+ * Resource Pack Injection System — meteor-proxy/core/pack-injector.js (boost_pack.zip)
+ */
+
+'use strict'
+
+const fs = require('fs')
+const path = require('path')
+const crypto = require('crypto')
+const zlib = require('zlib')
+const { appendPackToStackBuffer, validatePackStackBuffer } = require('./pack-stack-raw')
+
+const ROOT = path.join(__dirname, '..')
+const PACK_PATH = path.join(ROOT, 'boost_pack.zip')
+const MANIFEST_PATH = path.join(ROOT, 'resource_pack', 'manifest.json')
+const CHUNK_SIZE = 1024 * 128
+
+let PACK_UUID = 'f7e8d9c0-b1a2-3456-7890-abcdef123456'
+let PACK_VERSION = '4.0.0'
+let PACK_NAME = 'Boost HUD'
+
+let packBuffer = null
+let packHash = null
+let packSize = 0
+
+const PACK_CACHE_PATH = path.join(ROOT, 'pack-players.json')
+let playersWithPack = new Set()
+let cachedPackSignature = null
+
+function loadManifest () {
+  try {
+    const m = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
+    if (m.header) {
+      PACK_UUID = m.header.uuid || PACK_UUID
+      PACK_VERSION = Array.isArray(m.header.version) ? m.header.version.join('.') : PACK_VERSION
+      PACK_NAME = m.header.name || PACK_NAME
+    }
+    console.log(`[Pack] Manifest: ${PACK_NAME} v${PACK_VERSION} (${PACK_UUID})`)
+  } catch (e) {
+    console.warn('[Pack] Could not read manifest.json, using defaults:', e.message)
+  }
+}
+
+function readManifestFromZip (buf) {
+  try {
+    let off = 0
+    while (off + 4 <= buf.length && buf.readUInt32LE(off) === 0x04034b50) {
+      const method = buf.readUInt16LE(off + 8)
+      const compSize = buf.readUInt32LE(off + 18)
+      const nameLen = buf.readUInt16LE(off + 26)
+      const extraLen = buf.readUInt16LE(off + 28)
+      const name = buf.toString('utf8', off + 30, off + 30 + nameLen)
+      const dataStart = off + 30 + nameLen + extraLen
+      const dataEnd = dataStart + compSize
+      const raw = buf.slice(dataStart, dataEnd)
+      if (name === 'manifest.json') {
+        const json = (method === 8) ? zlib.inflateRawSync(raw).toString('utf8') : raw.toString('utf8')
+        return JSON.parse(json)
+      }
+      off = dataEnd
+    }
+  } catch (e) {
+    console.warn('[Pack] Could not read manifest from zip:', e.message)
+  }
+  return null
+}
+
+function loadPackCache () {
+  try {
+    if (fs.existsSync(PACK_CACHE_PATH)) {
+      const data = JSON.parse(fs.readFileSync(PACK_CACHE_PATH, 'utf8'))
+      if (Array.isArray(data)) {
+        playersWithPack = new Set(data)
+        cachedPackSignature = null
+      } else {
+        cachedPackSignature = data.signature || null
+        playersWithPack = new Set(data.players || [])
+      }
+      console.log(`[Pack] Loaded ${playersWithPack.size} cached player(s)`)
+    }
+  } catch (e) {
+    console.error('[Pack] Failed to load pack cache:', e.message)
+  }
+}
+
+function savePackCache () {
+  try {
+    fs.writeFileSync(PACK_CACHE_PATH, JSON.stringify({
+      signature: cachedPackSignature,
+      players: [...playersWithPack]
+    }, null, 2))
+  } catch (e) {
+    console.error('[Pack] Failed to save pack cache:', e.message)
+  }
+}
+
+function loadPack () {
+  if (!fs.existsSync(PACK_PATH)) {
+    console.error('[Pack] boost_pack.zip not found! Run: node scripts/build-pack.js')
+    return false
+  }
+
+  loadManifest()
+
+  packBuffer = fs.readFileSync(PACK_PATH)
+  packSize = packBuffer.length
+  packHash = crypto.createHash('sha256').update(packBuffer).digest()
+
+  const zipManifest = readManifestFromZip(packBuffer)
+  if (zipManifest && zipManifest.header) {
+    PACK_UUID = zipManifest.header.uuid || PACK_UUID
+    PACK_VERSION = Array.isArray(zipManifest.header.version) ? zipManifest.header.version.join('.') : PACK_VERSION
+    PACK_NAME = zipManifest.header.name || PACK_NAME
+    console.log(`[Pack] Using zip manifest: ${PACK_NAME} v${PACK_VERSION} (${PACK_UUID})`)
+  } else {
+    console.warn('[Pack] Falling back to disk manifest.json (zip manifest unreadable)')
+  }
+
+  const signature = crypto.createHash('sha256')
+    .update(packHash).update(PACK_UUID).update(PACK_VERSION)
+    .digest('hex')
+
+  if (cachedPackSignature !== signature) {
+    if (cachedPackSignature !== null) {
+      console.log('[Pack] Pack changed — invalidating cache so all players re-download.')
+    }
+    playersWithPack.clear()
+    cachedPackSignature = signature
+    savePackCache()
+  }
+
+  console.log(`[Pack] Loaded boost_pack.zip (${packSize} bytes, sha256 ${packHash.slice(0, 4).toString('hex')}…)`)
+  return true
+}
+
+function reloadPack () {
+  const before = packHash ? packHash.toString('hex') : null
+  loadPack()
+  return before !== (packHash ? packHash.toString('hex') : null)
+}
+
+function clearPackPlayerCache () {
+  playersWithPack.clear()
+  cachedPackSignature = null
+  savePackCache()
+  console.log('[Pack] Cleared player cache — all players will be prompted to download.')
+}
+
+function getPlayerPackKey (player) {
+  if (!player) return ''
+  const xuid = String(player.profile?.xuid || player.profile?.XUID || '').trim()
+  if (xuid && xuid !== '0') return xuid
+  const name = String(player.profile?.name || '').trim()
+  if (name) return `name:${name}`
+  const addr = player.connection?.address || ''
+  if (addr) return `addr:${addr}`
+  return ''
+}
+
+let lastPackMtime = 0
+
+function playerNeedsPack (packKey) {
+  try {
+    const stat = fs.statSync(PACK_PATH)
+    const mtime = stat.mtimeMs
+    if (mtime !== lastPackMtime) {
+      lastPackMtime = mtime
+      loadPack()
+    }
+  } catch (e) { /* fall through */ }
+
+  if (!packKey) return false
+
+  if (!packBuffer) {
+    if (!loadPack()) {
+      console.error('[Pack] boost_pack.zip missing — cannot serve pack download')
+      return true
+    }
+  }
+  return !playersWithPack.has(packKey)
+}
+
+function collectPackKeys (player) {
+  const keys = new Set()
+  if (!player) return keys
+  const xuid = String(player.profile?.xuid || player.profile?.XUID || '').trim()
+  const name = String(player.profile?.name || '').trim()
+  const addr = String(player.connection?.address || '').trim()
+  if (xuid && xuid !== '0') keys.add(xuid)
+  if (name) keys.add(`name:${name}`)
+  if (addr) keys.add(`addr:${addr}`)
+  return keys
+}
+
+function markPlayerHasPack (packKey) {
+  if (!packKey) return
+  playersWithPack.add(packKey)
+  savePackCache()
+}
+
+function markPlayerHasPackForPlayer (player) {
+  const keys = collectPackKeys(player)
+  if (!keys.size) return
+  for (const k of keys) playersWithPack.add(k)
+  if (player) player._meteorPackSig = cachedPackSignature
+  savePackCache()
+  console.log(`[Pack] Cached pack for: ${[...keys].join(', ')} (sig ${String(cachedPackSignature || '').slice(0, 8)})`)
+}
+
+function playerNeedsPackForPlayer (player) {
+  if (player?._meteorPackSig && player._meteorPackSig !== cachedPackSignature) return true
+  const keys = collectPackKeys(player)
+  if (!keys.size) return true
+  for (const k of keys) {
+    if (!playersWithPack.has(k)) return true
+  }
+  return false
+}
+
+function playerHasPack (packKey) {
+  return !!(packKey && playersWithPack.has(packKey))
+}
+
+function getPackId () {
+  return `${PACK_UUID}_${PACK_VERSION}`
+}
+
+function isMeteorPackId (id) {
+  if (!id) return false
+  const s = String(id)
+  return s === getPackId() || s.startsWith(PACK_UUID)
+}
+
+function deferSendBuffer (player, buf) {
+  setImmediate(() => {
+    try {
+      if (typeof player.sendBuffer === 'function') player.sendBuffer(buf, true)
+      else if (typeof player._meteorDeferRawToClient === 'function') player._meteorDeferRawToClient(buf)
+    } catch (e) {
+      console.warn('[Pack] sendBuffer failed:', e.message)
+    }
+  })
+}
+
+function getRawPacket (des) {
+  return (des && Buffer.isBuffer(des._meteorRawPacket) && des._meteorRawPacket) ||
+    (des && Buffer.isBuffer(des.fullBuffer) && des.fullBuffer) ||
+    (des && Buffer.isBuffer(des.buffer) && des.buffer) ||
+    null
+}
+
+function sendPackDataInfo (player) {
+  const chunkCount = Math.ceil(packSize / CHUNK_SIZE)
+  player.queue('resource_pack_data_info', {
+    pack_id: getPackId(),
+    max_chunk_size: CHUNK_SIZE,
+    chunk_count: chunkCount,
+    size: BigInt(packSize),
+    hash: packHash,
+    is_premium: false,
+    pack_type: 'resources'
+  })
+}
+
+function sendPackChunk (player, chunkIndex) {
+  const offset = Number(chunkIndex) * CHUNK_SIZE
+  player.queue('resource_pack_chunk_data', {
+    pack_id: getPackId(),
+    chunk_index: chunkIndex,
+    progress: BigInt(offset),
+    payload: packBuffer.slice(offset, offset + CHUNK_SIZE)
+  })
+}
+
+function injectMeteorIntoStack (params) {
+  if (!params || !Array.isArray(params.resource_packs)) return null
+  const id = String(PACK_UUID)
+  const packs = params.resource_packs.filter((p) => p && String(p.uuid) !== id)
+  packs.push({
+    uuid: PACK_UUID,
+    version: PACK_VERSION,
+    name: PACK_NAME || ''
+  })
+  params.resource_packs = packs
+  return packs
+}
+function attachPackStack(player) {
+  player.on('clientbound', (data, des) => {
+    const needsPack = playerNeedsPackForPlayer(player)
+
+    if (data.name === 'resource_pack_stack') {
+      if (needsPack) return
+      const packs = injectMeteorIntoStack(data.params)
+      if (!packs) return
+      des.canceled = true
+      player.queue('resource_pack_stack', data.params)
+      player._meteorPackStackInjected = true
+      return
+    }
+
+    if (data.name !== 'resource_pack_client_response') return
+
+    const status = data.params.response_status
+    const ids = data.params.resourcepackids || []
+
+    const ours = ids.filter(isMeteorPackId)
+    const theirs = ids.filter(id => !isMeteorPackId(id))
+
+    if (status === 'send_packs' && ours.length) {
+      markPlayerHasPackForPlayer(player)
+      sendPackDataInfo(player)
+      player._boostPhase2PackDownload = true
+
+      if (!theirs.length) {
+        des.canceled = true
+        return
+      }
+
+      data.params.resourcepackids = theirs
+    }
+
+    if (player._boostPhase2PackDownload && (status === 'have_all_packs' || status === 'completed')) {
+      markPlayerHasPackForPlayer(player)
+      player._boostPhase2PackDownload = false
+      des.canceled = true
+
+      setTimeout(() => {
+        try {
+          player.disconnect('§b§lPack Installed!\n\n§7Please reconnect.')
+        } catch (e) {
+          try { player.close('pack-install') } catch (_) {}
+        }
+      }, 500)
+    }
+  })
+
+  player.on('serverbound', (data, des) => {
+    if (data.name !== 'resource_pack_chunk_request') return
+    if (!isMeteorPackId(data.params.pack_id)) return
+
+    des.canceled = true
+    sendPackChunk(player, data.params.chunk_index)
+  })
+}
+
+loadManifest()
+loadPackCache()
+loadPack()
+
+module.exports = {
+  playerNeedsPack,
+  playerNeedsPackForPlayer,
+  playerHasPack,
+  markPlayerHasPack,
+  markPlayerHasPackForPlayer,
+  getPlayerPackKey,
+  attachPackStack,
+  reloadPack,
+  clearPackPlayerCache,
+  get PACK_UUID () { return PACK_UUID },
+  get PACK_VERSION () { return PACK_VERSION },
+  get PACK_NAME () { return PACK_NAME },
+  get PACK_ID () { return getPackId() },
+  CHUNK_SIZE,
+  get packBuffer () { return packBuffer },
+  get packSize () { return packSize },
+  get packHash () { return packHash }
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boost Proxy | Info</title>
+    <style>
+        @keyframes reveal { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        body { 
+            background: radial-gradient(circle at top, #1a1d2e 0%, #0f111a 100%); 
+            color: #fff; font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0;
+        }
+        .card { 
+            background: rgba(22, 25, 37, 0.8); backdrop-filter: blur(15px); padding: 30px; border-radius: 20px; 
+            border: 1px solid rgba(255,255,255,0.05); width: 100%; max-width: 380px; text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+        }
+        h2 { color: #00bfff; margin-bottom: 20px; font-weight: 300; }
+        .section { 
+            background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; 
+            margin: 10px 0; overflow: hidden; cursor: pointer; transition: 0.3s;
+        }
+        .section:hover { background: rgba(0,191,255,0.05); }
+        .section-title { padding: 15px; font-weight: 600; color: #00bfff; display: flex; justify-content: space-between; align-items: center; }
+        .section-content { display: none; padding: 0 15px 15px; font-size: 13px; color: #b7c0d8; line-height: 1.6; text-align: left; animation: reveal 0.3s ease; }
+        button { 
+            width: 100%; padding: 14px; background: linear-gradient(135deg, #00bfff, #007bff); border: none; 
+            border-radius: 10px; color: #fff; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px;
+            transition: 0.3s;
+        }
+        button:hover { filter: brightness(1.2); transform: translateY(-2px); }
+        .back-btn { background: rgba(255,255,255,0.05); }
+        .back-btn:hover { background: rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Boost Proxy</h2>
+
+    <div class="section" onclick="toggle(this)">
+        <div class="section-title">Features <span>+</span></div>
+        <div class="section-content">
+            • Secure AES-256 authentication<br>
+            • Encrypted key-based registration<br>
+            • Persistent session management<br>
+            • Multi-account linking support
+        </div>
+    </div>
+
+    <div class="section" onclick="toggle(this)">
+        <div class="section-title">Login Info <span>+</span></div>
+        <div class="section-content">
+            Use your credentials to access the dashboard. For your security, sessions automatically expire after 1 hour of inactivity.
+        </div>
+    </div>
+
+    <div class="section" onclick="toggle(this)">
+        <div class="section-title">Pricing <span>+</span></div>
+        <div class="section-content">
+            • Monthly: €5.99<br>
+            • Lifetime: €15.00<br><br>
+            Payments processed securely via Stripe.
+        </div>
+    </div>
+
+    <button id="purchaseBtn">Purchase Access</button>
+    <button onclick="window.location.href='https://discord.gg/cQpApu67E'">Join Discord</button>
+    <button class="back-btn" onclick="window.location.href='login.html'">Back to Login</button>
+</div>
+
+<script>
+    function toggle(el) {
+        const content = el.querySelector('.section-content');
+        const icon = el.querySelector('.section-title span');
+        const isOpen = content.style.display === 'block';
+        content.style.display = isOpen ? 'none' : 'block';
+        icon.innerText = isOpen ? '+' : '−';
+    }
+
+    document.getElementById('purchaseBtn').addEventListener('click', async (e) => {
+        const btn = e.target;
+        btn.disabled = true;
+        btn.innerText = 'Redirecting to Checkout...';
+
+        try {
+            const res = await fetch('/create-checkout-session', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+            const data = await res.json();
+            if (data.url) window.location.href = data.url;
+            else throw new Error(data.error || 'Failed');
+        } catch {
+            alert('Checkout currently unavailable.');
+            btn.disabled = false;
+            btn.innerText = 'Purchase Access';
+        }
+    });
+</script>
+
+</body>
+</html>
