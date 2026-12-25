@@ -4,8 +4,13 @@
 #include "sdk.hpp"
 #include "math.hpp"
 #include "config.hpp"
+#include "weak.hpp"
 
 namespace aim {
+
+inline Vec3 cfg_aimPoint(const Entity& e) {
+    return g_cfg.aimWeak ? weak::AimPoint(e) : e.head();
+}
 
 inline bool PickTarget(const std::vector<Entity>& list, const LocalCtx& c,
                        const ViewMatrix& vm, float fovPx, Entity& out) {
@@ -16,7 +21,7 @@ inline bool PickTarget(const std::vector<Entity>& list, const LocalCtx& c,
         if (!sdk::IsAlive(e)) continue;
         if (e.team >= 0 && e.team == c.selfTeam) continue;
         Vec2 s{};
-        if (!vm.Project(e.head(), s)) continue;
+        if (!vm.Project(cfg_aimPoint(e), s)) continue;
         const float dx = s.x - cx, dy = s.y - cy;
         const float d = std::sqrt(dx * dx + dy * dy);
         if (d > best) continue;
@@ -34,7 +39,7 @@ inline void Tick(const std::vector<Entity>& list, const LocalCtx& c,
     if (!PickTarget(list, c, vm, cfg.aimFov, t)) return;
 
     Vec2 s{};
-    if (!vm.Project(t.head(), s)) return;
+    if (!vm.Project(cfg_aimPoint(t), s)) return;
 
     const float cx = vm.w * 0.5f, cy = vm.h * 0.5f;
     float dx = s.x - cx, dy = s.y - cy;

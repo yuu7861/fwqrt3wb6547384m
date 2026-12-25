@@ -1,62 +1,75 @@
-﻿# 引継ぎ: DZ2 (Deadzone Rogue 2) 外部 ESP / Aimbot
+﻿# 引継ぎ: DZ2 外部オーバーレイ（UE5.6 / Deadzone Rogue 2）
 
-## 0. 概要
-Deadzone2Steam-Win64-Shipping.exe への外部チート。ReadProcessMemory で
-エンティティを列挙し、レイヤードオーバーレイに ESP を描画、SendInput でエイム。
-既存プロジェクトの続き。ゼロから作らないこと。
-
-## 1. 環境
+## 0. 最初に読むもの
+- ソースの正: C:\DZ2（GitHub は遅れることがある。迷ったらローカル）
 - リポジトリ: https://github.com/yuu7861/fwqrt3wb6547384m/tree/main/DZ2
-- ローカル: C:\DZ2 （src\*.hpp, src\main.cpp, build.bat, run.bat）
-- MSVC / cl。ビルド C:\DZ2\build.bat、起動 C:\DZ2\run.bat
-- レポート: 実行中に GUI から取得 → C:\DZ2\build\dz2_report.txt
-- 編集は PowerShell。UTF-8 BOM 保持のため必ず
-  [IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding $true))
-- 1ラウンド1変更。ビルド → 実機10秒 → レポート貼付 → 判定
-- 置換は静かに失敗することがある。置換後は必ず -match で検証を出す
-- GitHub 上は古いことがある。ローカルが正
+- ダンパ: https://github.com/yuu7861/fwqrt3wb6547384m/tree/main/Dumper-7
+- 対象: Deadzone2Steam-Win64-Shipping.exe（UE5.6.1-271453+++Oak / PvE）
+- ログ: %TEMP%\dz2_esp.log　診断レポート: F5（C:\DZ2\build\dz2_report.txt 等に保存）
+- ビルド: C:\DZ2\build.bat → C:\DZ2\build\Release\dz2.exe。管理者実行。ゲームはボーダーレスウィンドウ。
+- ホットキー: F7=ESP / F8=Aim / F10=自分無敵 / F5,F6=レポート / F9=終了
 
-## 2. 現在の状態（2026-12-25）
-- ビルド成功。アタッチ成功
-- ResolveLocal 完走: world / gi / lp / pc / pawn / selfPS / selfAttrs / team=3 全取得
-- Camera 有効（実座標, fov 150.0）。level 取得、actorCount 8620
-- Collect: clsHit 13（本物の BP_CharBot_* 6体 + AIController 7体）、
-  char=6 attr=6 mesh=6 bnd=6 hp=6 out=6、HP 160/160、dist 1.2〜35.6m
-- 収集系は完成。残課題は ESP が1枚も描画されないことだけ
+## 1. 構成
+src/main.cpp … プロセスアタッチ、ゲーム窓探索、Worker ループ（描画/エイム/HP）、GUI メッセージループ
+src/overlay.hpp … レイヤード窓 + DIB + 合成（ULW、失敗時 LWA_COLORKEY 自動フォールバック）
+src/esp.hpp … 枠(DrawBorder)、箱、HP/シールドバー、名前、距離、チーム、クラス名、弱点マーカー
+src/aimbot.hpp … ターゲット選択（画面中心最近傍）、cfg_aimPoint 経由で弱点へ補間移動
+src/weak.hpp … クラス名→ローカル弱点オフセット表 kTable と AimPoint()
+src/sdk.hpp … 解決/収集/クラス判定/カメラ/属性読み書き
+src/math.hpp … Vec3/Rotator/ViewMatrix（投影は検算済み・正しい）
+src/offsets.hpp … 全オフセット（RVA 含む）
+src/mem.hpp … RPM/WPM、Rva()
+src/names.hpp, objects.hpp … FName 解決、GObjects
+src/gui.hpp … 設定窓、dz2_cfg.ini 自動保存(500msデバウンス)/起動時読込
+src/report.hpp, dbg.hpp, log.hpp … 診断、Guard(SEH)
 
-## 3. 直近で潰したバグ（戻すと再発）
-- HeapPtr の上限が 0x7F0000000000 で、モジュール外の静的 UClass (7FF4...) を
-  弾いていた → 0x800000000000 に拡張済み。狭めると全滅する
-- math.hpp の Project: right が UE の右ベクトルと逆符号、sy のスケールが h*0.5
-  → right = (-sin, cos, 0), up = fwd.Cross(right), sy は w*0.5 に修正済み
-- overlay.hpp の End が UpdateLayeredWindow に pptDst を渡していて、毎フレーム
-  ウィンドウが (0,0) に飛んでいた → nullptr に修正済み
-- report.hpp の AS プローブ / sdk.hpp の g_ctlCache 宣言は過去に置換が
-  静かに失敗している。同じ手順を踏むときは検証を必ず入れる
+## 2. 座標系（触る前に必ず理解）
+UE 左手系。X=前方, Y=右, Z=上。回転は度。カメラは APlayerCameraManager+0x1530 → Cache+0x10 → POV。
+FMinimalViewInfo: Loc 0x00, Rot 0x18, FOV 0x30, DesiredFOV 0x34。
+Project は fwd/right/up 基底 + tanHalfX で sx=w/2+(x/z)*(w/2)/tanHalfX, sy=h/2-(y/z)*(w/2)/tanHalfX。既に正しいので壊すな。
 
-## 4. 確定事項（触らない）
-- キャラ判定は二段: クラス階層 (OakCharacter/CharBot/CharPlayer/OakAI) の
-  クラス単位キャッシュ → attrs のクラス名に AttributeSet を含むこと
-- AIController は IsControllerActor → AController_Pawn(0x2F0) → 再判定
-- attrs = OakCharacter+0xB50 / HP +0x30+0xC / Max +0x40+0xC / Shield +0x70+0xC
-- 判定キャッシュ: g_actCache / g_ctlCache / g_asetCache / g_clsCache、
-  level 変更でクリア。毎フレーム再計算にすると重い
-- offsets.hpp の値は実測確定。変更禁止
-- IsCharClass は AIController にもヒットする。attrs 検証で落ちるので誤検出ではない
-- report.hpp の obj[1..5] は nameOK 0 になるが実害なし
+## 3. 現在の状態（すべて検証済みで動作）
+- ESP 表示: 動作。赤枠は合成確認用で常時描画（cam.valid の外）
+- ent 収集: 動作。8体安定（下記の安定化パッチ適用後）
+- 自分無敵 / 敵HP固定: 正常
+- 設定の自動保存: 動作（dz2_cfg.ini）
+- 弱点: クラス別ローカルオフセット表で暫定実装。ここを骨格ベースに置き換えるのが今回の主タスク
 
-## 5. 今の課題
-ESP が描画されない。ent=6 なので収集は正常、描画／合成層が原因。
-直近で pptDst のバグを修正し、切り分け用に画面全周の赤枠と
-レポートへの ovl 診断（vis / ulw / rect / espOn）を追加した。
-赤枠が出るなら投影側、出ないなら合成側（排他フルスクリーン、GUI 被り、
-DWM 無効など）。まずこの切り分けから再開する。
+## 4. 直した不具合と理由（再発させるな）
+1. UpdateLayeredWindow が毎フレーム失敗 → hdcDst に NULL を渡していた + DIB を 2 つの DC に同時選択していた。画面 DC を渡し、hdcSrc は dc_ を直接指定。失敗時は g_ovlMode=1 で LWA_COLORKEY+BitBlt に自動フォールバック。g_ovlErr に GetLastError を記録
+2. FixAlpha が純黒を透明化 → HPバー背景は RGB(1,1,1)
+3. 赤枠が if(cam.valid) の内側にあり合成不良と誤診 → DrawBorder を分離し常時描画。座標は 2px 内側
+4. 入場直後に敵が ent に載らない → 読込中は属性が null。旧コードは陰性を永久キャッシュしていた
+5. さらに RPM が一時失敗して 0 を返し、ent が 8→0 で振動 → 確定済み個体を g_actOk に固定し、属性読み取りは3回リトライ。未確定はキャッシュしない。レベル変更時のみ g_actOk をクリア
 
-## 6. 触ってはいけないもの
-sdk.hpp の ResolveLocal / Collect / IsCharActor / HeapPtr、
-offsets.hpp の全定数、config.hpp の既定値。
+## 5. 今回のタスク: 弱点の正確な位置
+現状 weak.hpp の kTable はクラス名部分一致 → アクターローカル(fwd/right/up cm) の手動表。
+これを骨格ボーン基準に置き換える。ダンパ(Dumper-7)で以下を取得して offsets.hpp に追記せよ:
+- USkeletalMesh → Skeleton（USkeleton*）
+- USkeleton → ReferenceSkeleton
+- FReferenceSkeleton の FinalRefBoneInfo（TArray<FMeshBoneInfo>）と FMeshBoneInfo のレイアウト（BoneName=FName が先頭、ParentIndex が続く）
+- ボーン名 → index の解決（UObject_Name 0x18 / FName で比較）
+- AOakCharacter 側の弱点コンポーネント/ヒットボックス関連メンバ（あれば最優先。ボーンより確実）
+- 敵クラスごとに弱点ボーン名（例: Head, WeakPoint_*, Tail 等）を列挙
 
-## 7. 依頼
-赤枠の有無で分岐し、原因を特定して最小変更で直す。直ったら箱が敵の胴体に
-沿うか、画面端でずれないかを実機確認。その後 aimbot のヘッド係数 (0.85) と
-god/freeze の実効性を詰める。
+既にある資材:
+- USkinnedMesh_SkinnedAsset 0x0578
+- USkeletalMesh_CachedCompSpace 0x09B8（TArray<FTransform>、コンポーネント空間）
+- USceneComponent_ComponentToWorld 0x01B0
+- FTransform: Quat 0x00 / Translation 0x20 / Scale 0x38 / size 0x60
+計算: コンポーネント空間のボーン位置 → ComponentToWorld でワールド化。QuatRotate は math.hpp に既存。
+ボーンが引けない時は weak.hpp の kTable にフォールバックさせる（段階的に移行）。
+
+## 6. 進め方の規約
+- 1ラウンド1変更。混ぜるな
+- 編集は PowerShell。書き込みは UTF8 BOM 必須（New-Object System.Text.UTF8Encoding $true）。置換後は必ず -match / Select-String で検証
+- 置換の OLD 文字列は既存形に依存させすぎない。見つからなければ NOT-FOUND を出して止める
+- 原則触らない: offsets.hpp の既存値、config.hpp の既定値、sdk.hpp の ResolveLocal/Collect/HeapPtr、math.hpp の投影式
+- 描画が出ない時は report.hpp の ovl 行（ulw/mode/err/vis/rect）で合成か投影かを先に切り分ける
+- 報告はログとレポートの実値で行う。推測で「直った」と言うな
+
+## 7. 注意
+- ゲームは PvE。敵の弱点は種類ごとに異なる（背中・腹部・尾部など）
+- カメラが取れない瞬間がある。cam.valid を必ず見る
+- レベルアクターは 8000 超。全走査のコストに注意
+- 検証は必ず実機。ビルドが通っただけでは判断できない

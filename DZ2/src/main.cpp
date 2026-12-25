@@ -76,17 +76,17 @@ static void Worker(HWND game) {
         if (cfg.godSelf && c.valid) Guard(L"god", [&] { hp::LockSelf(c); return true; });
         if (cfg.freezeEnemies && c.valid) Guard(L"freeze", [&] { hp::FreezeEnemies(c, list, true); return true; });
 
-        if (cam.valid) {
-            ViewMatrix vm;
-            vm.Build(cam.loc, cam.rot, cam.fov, (float)w, (float)h);
-            Guard(L"aim", [&] { aim::Tick(list, c, vm, cfg); return true; });
-
-            if (cfg.espOn && g_ov.Begin(w, h)) {
+        if (cfg.espOn && g_ov.Begin(w, h)) {
+            Guard(L"border", [&] { esp::DrawBorder(g_ov.dc(), w, h); return true; });
+            if (cam.valid) {
+                ViewMatrix vm;
+                vm.Build(cam.loc, cam.rot, cam.fov, (float)w, (float)h);
+                Guard(L"aim", [&] { aim::Tick(list, c, vm, cfg); return true; });
                 Guard(L"esp", [&] { esp::Draw(g_ov.dc(), list, c, vm, cfg, font); return true; });
-                g_ov.End();
-            } else if (!cfg.espOn) {
-                if (g_ov.Begin(w, h)) g_ov.End();
             }
+            g_ov.End();
+        } else if (!cfg.espOn) {
+            if (g_ov.Begin(w, h)) g_ov.End();
         }
 
         ++frames;

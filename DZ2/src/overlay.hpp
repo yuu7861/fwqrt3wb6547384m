@@ -2,6 +2,9 @@
 #include <windows.h>
 #include <cstring>
 
+inline int g_ovlMode = 0;   // 0 = ULW(alpha) / 1 = colorkey(BitBlt) 自動フォールバック
+inline DWORD g_ovlErr = 0;
+inline long long g_ovlExStyle = 0;
 inline int g_ovlOk = 0, g_ovlW = 0, g_ovlH = 0, g_ovlVis = 0, g_ovlUlw = 0;
 inline int g_ovlRect[4] = { 0, 0, 0, 0 };
 
@@ -111,14 +114,26 @@ inline void Overlay::End() {
     if (!hwnd_ || !dib_) return;
     FixAlpha();
 
-    HDC mdc = CreateCompatibleDC(nullptr);
-    if (!mdc) return;
-    HGDIOBJ o = SelectObject(mdc, dib_);
+    g_ovlExStyle = (long long)GetWindowLongPtrW(hwnd_, GWL_EXSTYLE);
 
-    BLENDFUNCTION bf{ AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
+    SIZE sz{ (LONG)w_, (LONG)h_ };
     POINT src{ 0, 0 };
-    SIZE sz{ w_, h_ };
-    const BOOL ulw = UpdateLayeredWindow(hwnd_, nullptr, nullptr, &sz, mdc, &src, 0, &bf, ULW_ALPHA);
+    BLENDFUNCTION bf{ AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
+
+    BOOL ulw = FALSE;
+    if (g_ovlMode == 0) {
+        HDC sdc = GetDC(nullptr);
+        ulw = UpdateLayeredWindow(hwnd_, sdc, nullptr, &sz, dc_, &src, 0, &bf, ULW_ALPHA);
+        if (sdc) ReleaseDC(nullptr, sdc);
+        if (!ulw) { g_ovlErr = GetLastError(); g_ovlMode = 1; }
+    }
+    if (g_ovlMode == 1) {
+        SetLayeredWindowAttributes(hwnd_, RGB(0, 0, 0), 0, LWA_COLORKEY);
+        HDC wdc = GetDC(hwnd_);
+        if (wdc) { BitBlt(wdc, 0, 0, w_, h_, dc_, 0, 0, SRCCOPY); ReleaseDC(hwnd_, wdc); }
+        ulw = TRUE;
+    }
+
     g_ovlUlw = ulw ? 1 : 0;
     g_ovlVis = IsWindowVisible(hwnd_) ? 1 : 0;
     RECT rr{};
@@ -126,7 +141,4 @@ inline void Overlay::End() {
         g_ovlRect[0] = rr.left; g_ovlRect[1] = rr.top;
         g_ovlRect[2] = rr.right; g_ovlRect[3] = rr.bottom;
     }
-
-    SelectObject(mdc, o);
-    DeleteDC(mdc);
 }

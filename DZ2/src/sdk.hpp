@@ -203,6 +203,7 @@ inline float CurAttr(uintptr_t attrs, uint32_t attrOff) {
 // ---- クラス階層でキャラクタ判定（クラス単位キャッシュ） ----
 inline std::unordered_map<uintptr_t, uint8_t> g_clsCache;
 inline std::unordered_map<uintptr_t, uint8_t> g_actCache;
+inline std::unordered_map<uintptr_t, uint8_t> g_actOk;   // 一度でも確定した個体は固定
 inline std::unordered_map<uintptr_t, uint8_t> g_asetCache;
 inline std::unordered_map<uintptr_t, uint8_t> g_ctlCache;
 inline uintptr_t g_cacheLevel = 0;
@@ -234,26 +235,36 @@ inline bool AttrSetClassOk(uintptr_t cls) {
     auto it = g_asetCache.find(cls);
     if (it != g_asetCache.end()) return it->second != 0;
     std::wstring n;
-    bool r = false;
-    if (names::NameOf(cls, n)) r = n.find(L"AttributeSet") != std::wstring::npos;
-    g_asetCache.emplace(cls, r ? 1 : 0);
-    return r;
+    for (int t = 0; t < 3; ++t) {
+        if (!names::NameOf(cls, n)) continue;
+        const bool r = n.find(L"AttributeSet") != std::wstring::npos;
+        g_asetCache.emplace(cls, r ? 1 : 0);
+        return r;
+    }
+    return false;   // 読めなかった → キャッシュしない
 }
 
 inline bool IsCharActor(uintptr_t actor) {
+    if (g_actOk.find(actor) != g_actOk.end()) return true;   // 確定済みは再判定しない
     auto it = g_actCache.find(actor);
     if (it != g_actCache.end()) return it->second != 0;
-    bool r = false;
     const uintptr_t cls = mem::Ptr(actor + off::UObject_Class);
-    if (HeapPtr(cls) && IsCharClass(cls)) {
-        const uintptr_t attrs = mem::Ptr(actor + off::AOakCharacter_Attributes);
-        if (HeapPtr(attrs)) {
-            const uintptr_t acls = mem::Ptr(attrs + off::UObject_Class);
-            if (HeapPtr(acls)) r = AttrSetClassOk(acls);
-        }
-    }
-    g_actCache.emplace(actor, r ? 1 : 0);
-    return r;
+    if (!HeapPtr(cls)) return false;
+    if (!IsCharClass(cls)) { g_actCache.emplace(actor, 0); return false; }
+
+    // RPM は一時的に失敗して 0 を返すので数回試す
+    uintptr_t attrs = 0;
+    for (int t = 0; t < 3 && !attrs; ++t) attrs = mem::Ptr(actor + off::AOakCharacter_Attributes);
+    if (!attrs || !HeapPtr(attrs)) return false;
+
+    uintptr_t acls = 0;
+    for (int t = 0; t < 3 && !acls; ++t) acls = mem::Ptr(attrs + off::UObject_Class);
+    if (!acls || !HeapPtr(acls)) return false;
+    if (!AttrSetClassOk(acls)) return false;
+
+    g_actOk.emplace(actor, 1);
+    g_actCache.emplace(actor, 1);
+    return true;
 }
 
 inline bool IsControllerActor(uintptr_t actor) {
@@ -274,6 +285,7 @@ inline void Collect(const LocalCtx& c, float maxDist, std::vector<Entity>& out) 
 
     if (c.level != g_cacheLevel || g_actCache.size() > 60000) {
         g_actCache.clear();
+        if (c.level != g_cacheLevel) g_actOk.clear();
         if (g_asetCache.size() > 8000) g_asetCache.clear();
         if (g_ctlCache.size() > 8000) g_ctlCache.clear();
         if (g_clsCache.size() > 8000) g_clsCache.clear();

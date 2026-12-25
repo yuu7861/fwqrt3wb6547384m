@@ -5,7 +5,8 @@
 struct Config {
     bool  espOn = true;
     bool  box = true, hpBar = true, shieldBar = true, dist = true, name = true, team = true;
-    bool  teamColors = true, headDot = false;
+    bool  teamColors = true, headDot = false, cls = false;
+    bool  aimWeak = true, aimDbg = false;
     float maxDist = 20000.f;
 
     bool  aimOn = false, aimHold = true, humanize = true;

@@ -130,8 +130,8 @@ inline std::wstring Build() {
     }
 
     Guard(L"rep-probe", [&] { sdk::ProbeAttrs(lvl, mem::Ptr(lvl + off::ULevel_Actors), n, r); return true; });
-    swprintf_s(b, L"ovl ok %d vis %d ulw %d w %d h %d rect %d,%d,%d,%d  espOn %d box %d maxDist %.0f\n",
-               g_ovlOk, g_ovlVis, g_ovlUlw, g_ovlW, g_ovlH,
+    swprintf_s(b, L"ovl ok %d vis %d ulw %d mode %d err %lu ex %llX w %d h %d rect %d,%d,%d,%d  espOn %d box %d maxDist %.0f\n",
+               g_ovlOk, g_ovlVis, g_ovlUlw, g_ovlMode, g_ovlErr, g_ovlExStyle, g_ovlW, g_ovlH,
                g_ovlRect[0], g_ovlRect[1], g_ovlRect[2], g_ovlRect[3],
                g_cfg.espOn ? 1 : 0, g_cfg.box ? 1 : 0, g_cfg.maxDist);
     r += b;
@@ -149,6 +149,20 @@ inline std::wstring Build() {
             swprintf_s(b, L"  ent %llX hp %.0f/%.0f d %.0f cls %s\n",
                        (unsigned long long)l[i].actor, l[i].hp, l[i].hpMax, l[i].dist, l[i].cls.c_str());
             r += b;
+        }
+        ViewMatrix pvm;
+        pvm.Build(cam.loc, cam.rot, cam.fov, 1280.f, 720.f);
+        for (size_t i = 0; i < l.size() && i < 3; ++i) {
+            Vec2 pt{}, pb{};
+            const Vec3 pT{ l[i].origin.x, l[i].origin.y, l[i].origin.z + l[i].extent.z };
+            const Vec3 pB{ l[i].origin.x, l[i].origin.y, l[i].origin.z - l[i].extent.z };
+            const double zz = (l[i].origin - cam.loc).Dot(pvm.fwd);
+            const bool okT = pvm.Project(pT, pt), okB = pvm.Project(pB, pb);
+            wchar_t pbb[256];
+            swprintf_s(pbb, L"  proj[%d] z %.1f ok %d/%d t %.1f,%.1f b %.1f,%.1f h %.1f ext %.1f\n",
+                       (int)i, zz, okT ? 1 : 0, okB ? 1 : 0, pt.x, pt.y, pb.x, pb.y,
+                       pb.y - pt.y, l[i].extent.z);
+            r += pbb;
         }
     }
     return r;

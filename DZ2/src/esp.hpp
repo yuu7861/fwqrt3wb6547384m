@@ -7,6 +7,7 @@
 #include "sdk.hpp"
 #include "math.hpp"
 #include "config.hpp"
+#include "weak.hpp"
 
 namespace esp {
 
@@ -20,20 +21,21 @@ inline COLORREF TeamColor(int team, bool friendly) {
     }
 }
 
+inline void DrawBorder(HDC dc, int w, int h) {
+    if (w < 16 || h < 16) return;
+    HPEN fp = CreatePen(PS_SOLID, 3, RGB(255, 0, 0));
+    HGDIOBJ ofp = SelectObject(dc, fp);
+    HGDIOBJ ob = SelectObject(dc, GetStockObject(NULL_BRUSH));
+    Rectangle(dc, 2, 2, w - 2, h - 2);
+    SelectObject(dc, ob);
+    SelectObject(dc, ofp);
+    DeleteObject(fp);
+}
 inline void Draw(HDC dc, const std::vector<Entity>& list, const LocalCtx& c,
                  const ViewMatrix& vm, const Config& cfg, HFONT font) {
     SetBkMode(dc, TRANSPARENT);
     HGDIOBJ oldBrush = SelectObject(dc, GetStockObject(NULL_BRUSH));
     HGDIOBJ oldFont = SelectObject(dc, font);
-    {
-        HPEN fp = CreatePen(PS_SOLID, 3, RGB(255, 0, 0));
-        HGDIOBJ ofp = SelectObject(dc, fp);
-        HGDIOBJ ob2 = SelectObject(dc, GetStockObject(NULL_BRUSH));
-        Rectangle(dc, 0, 0, (int)vm.w, (int)vm.h);
-        SelectObject(dc, ob2);
-        SelectObject(dc, ofp);
-        DeleteObject(fp);
-    }
 
     for (const auto& e : list) {
         if (!sdk::IsAlive(e)) continue;
@@ -66,7 +68,7 @@ inline void Draw(HDC dc, const std::vector<Entity>& list, const LocalCtx& c,
         if (cfg.hpBar) {
             const float frac = std::clamp(e.hp / e.hpMax, 0.f, 1.f);
             RECT bg{ (int)(x - 5.f), (int)top.y, (int)(x - 2.f), (int)(top.y + h) };
-            HBRUSH b1 = CreateSolidBrush(RGB(0, 0, 0));
+            HBRUSH b1 = CreateSolidBrush(RGB(1, 1, 1));
             FillRect(dc, &bg, b1);
             DeleteObject(b1);
             RECT fg{ bg.left, (int)(top.y + h * (1.f - frac)), bg.right, bg.bottom };
@@ -92,6 +94,26 @@ inline void Draw(HDC dc, const std::vector<Entity>& list, const LocalCtx& c,
             GetTextExtentPoint32W(dc, line, n, &sz);
             SetTextColor(dc, col);
             TextOutW(dc, (int)top.x - sz.cx / 2, (int)top.y - sz.cy - 2, line, n);
+        }
+        if (cfg.cls && !e.cls.empty()) {
+            SIZE sz{};
+            const int cn = (int)e.cls.size();
+            GetTextExtentPoint32W(dc, e.cls.c_str(), cn, &sz);
+            SetTextColor(dc, RGB(170, 170, 170));
+            TextOutW(dc, (int)top.x - sz.cx / 2, (int)bot.y + 16, e.cls.c_str(), cn);
+        }
+        if (cfg.aimWeak && cfg.aimDbg) {
+            Vec2 wp{};
+            if (vm.Project(weak::AimPoint(e), wp)) {
+                HPEN mp = CreatePen(PS_SOLID, 1, RGB(255, 255, 0));
+                HGDIOBJ omp = SelectObject(dc, mp);
+                MoveToEx(dc, (int)wp.x - 6, (int)wp.y, nullptr);
+                LineTo(dc, (int)wp.x + 6, (int)wp.y);
+                MoveToEx(dc, (int)wp.x, (int)wp.y - 6, nullptr);
+                LineTo(dc, (int)wp.x, (int)wp.y + 6);
+                SelectObject(dc, omp);
+                DeleteObject(mp);
+            }
         }
         if (cfg.team && e.team >= 0) {
             wchar_t tb[16]{};
