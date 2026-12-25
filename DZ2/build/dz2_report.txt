@@ -1,0 +1,59 @@
+﻿=== dz2 report ===
+pid 23632
+base 7FF613300000 size C6F3000
+GObjects 7FF61EB3CD40  GNames 7FF61EA58B00
+numElements 294042  namePool 7FF61EA58B00  blocks0 19CDCEE0000
+  obj[1] 19E27DE0008 nameOK 0 cls <fail>
+  obj[2] 0 nameOK 0 cls <fail>
+  obj[3] 0 nameOK 0 cls <fail>
+  obj[4] 0 nameOK 0 cls <fail>
+  obj[5] 0 nameOK 0 cls <fail>
+GWorld raw 19EBE267160  scanMode 0
+world 19EBE267160
+gi 19D7642F160  lp 19CC7607090
+pc 19E26F4EAB0  pawn 19D95B64030
+selfPS 19D0F808080  selfAttrs 19CE17CB910  team 3
+camera valid 1 loc -84899.2 1611.8 546.1 rot -12.4 -94.7 fov 150.0
+level 19E18740400  actorCount 8620
+  act[0] 19E27FADF60 attrs 7FF473F8AC40 cls OakWorldSettings
+  act[1] 19DF0427770 attrs 19CD21FF162 cls BP_DungeonGenerator_C
+  act[2] 19EA6E60A90 attrs 0 cls NavMeshBoundsVolume
+  act[3] 19EA14F7120 attrs 0 cls RecastNavMesh
+  act[4] 19EA6E60430 attrs 0 cls CullDistanceVolume
+  act[5] 19ECEE3A8B0 attrs 0 cls RecastNavMesh
+  act[6] 19EA236F810 attrs C0D11E640442580A cls RecastNavMesh
+  act[7] 19E0ED08710 attrs 0 cls BP_MinimapBackground_C
+  act[8] 19E2C7A6550 attrs 7FF4733836C8 cls TriggerBox
+  act[9] 19EC4319A00 attrs 0 cls BlockingVolume
+  act[10] 19D94C60010 attrs 0 cls StaticMeshActor
+  act[11] 19E2C7A05B0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[12] 19D8F8C9520 attrs 7FF4733836C8 cls StaticMeshActor
+  act[13] 19E58624ED0 attrs 24000000000000 cls StaticMeshActor
+  act[14] 19E586221D0 attrs 4C1520700100007F cls StaticMeshActor
+  act[15] 19E2C7A6DC0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[16] 19E2C7A7090 attrs 7FF4733836C8 cls StaticMeshActor
+  act[17] 19E2C7A7360 attrs 7FF4734356C8 cls StaticMeshActor
+  act[18] 19E2C7A7630 attrs 7FF4733836C8 cls StaticMeshActor
+  act[19] 19E2C7A0E20 attrs 7FF4733836C8 cls StaticMeshActor
+  act[20] 19E2C7A0B50 attrs 7FF4733836C8 cls StaticMeshActor
+  act[21] 19E2C7A0880 attrs 7FF4733836C8 cls StaticMeshActor
+  act[22] 19E2C7A7900 attrs 7FF4733836C8 cls StaticMeshActor
+  act[23] 19E2C7A7BD0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[24] 19E2C7A4930 attrs 7FF4733836C8 cls StaticMeshActor
+  act[25] 19E2C7A4660 attrs 7FF4733836C8 cls StaticMeshActor
+  act[26] 19E2C7A4390 attrs 7FF4733836C8 cls StaticMeshActor
+  act[27] 19E2C7A40C0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[28] 19E2C7A4ED0 attrs 7FF4734356C8 cls StaticMeshActor
+  act[29] 19E2C7A51A0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[30] 19E2C7A5470 attrs 7FF4733836C8 cls StaticMeshActor
+  act[31] 19E2C7AB140 attrs 24000000000000 cls StaticMeshActor
+  act[32] 19E2C7AAE70 attrs 7FF473463AC8 cls StaticMeshActor
+  act[33] 19E2C7A0010 attrs 7FF4733836C8 cls StaticMeshActor
+  act[34] 19E2C7A8170 attrs 7FF4733836C8 cls StaticMeshActor
+  act[35] 19E2C7AB410 attrs D3E2675100000001 cls StaticMeshActor
+  act[36] 19E2C7A8440 attrs 7FF4733836C8 cls StaticMeshActor
+  act[37] 19E2C7A89E0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[38] 19E2C7A8CB0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[39] 19E2C7A9250 attrs 7FF4733836C8 cls StaticMeshActor
+cnt n=8620 char=6 attr=0 mesh=0 bnd=0 hp=0 out=0
+collect 0
