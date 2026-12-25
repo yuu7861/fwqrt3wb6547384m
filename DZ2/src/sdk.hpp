@@ -43,7 +43,7 @@ struct LocalCtx {
 namespace sdk {
 
 inline bool HeapPtr(uintptr_t p) {
-    return p >= 0x10000 && p < 0x7F0000000000ull && (p & 7) == 0;
+    return p >= 0x10000 && p < 0x800000000000ull && (p & 7) == 0;
 }
 
 inline bool LooksLikeLevel(uintptr_t level) {
@@ -204,6 +204,7 @@ inline float CurAttr(uintptr_t attrs, uint32_t attrOff) {
 inline std::unordered_map<uintptr_t, uint8_t> g_clsCache;
 inline std::unordered_map<uintptr_t, uint8_t> g_actCache;
 inline std::unordered_map<uintptr_t, uint8_t> g_asetCache;
+inline std::unordered_map<uintptr_t, uint8_t> g_ctlCache;
 inline uintptr_t g_cacheLevel = 0;
 
 inline bool ChainHitsChar(uintptr_t cls) {
@@ -243,10 +244,13 @@ inline bool IsCharActor(uintptr_t actor) {
     auto it = g_actCache.find(actor);
     if (it != g_actCache.end()) return it->second != 0;
     bool r = false;
-    const uintptr_t attrs = mem::Ptr(actor + off::AOakCharacter_Attributes);
-    if (HeapPtr(attrs)) {
-        const uintptr_t acls = mem::Ptr(attrs + off::UObject_Class);
-        if (HeapPtr(acls)) r = AttrSetClassOk(acls);
+    const uintptr_t cls = mem::Ptr(actor + off::UObject_Class);
+    if (HeapPtr(cls) && IsCharClass(cls)) {
+        const uintptr_t attrs = mem::Ptr(actor + off::AOakCharacter_Attributes);
+        if (HeapPtr(attrs)) {
+            const uintptr_t acls = mem::Ptr(attrs + off::UObject_Class);
+            if (HeapPtr(acls)) r = AttrSetClassOk(acls);
+        }
     }
     g_actCache.emplace(actor, r ? 1 : 0);
     return r;
@@ -312,7 +316,7 @@ inline void Collect(const LocalCtx& c, float maxDist, std::vector<Entity>& out) 
         if (!HeapPtr(attrs)) continue;
         const uintptr_t acls = mem::Ptr(attrs + off::UObject_Class);
         if (!HeapPtr(acls)) continue;
-        ++g_dbg.attrsOk;
+                ++g_dbg.attrsOk;
 
         const float hp     = CurAttr(attrs, off::AOakAttributeSet_Health);
         const float hpMax  = CurAttr(attrs, off::AOakAttributeSet_HealthMax);
@@ -361,6 +365,38 @@ inline void Collect(const LocalCtx& c, float maxDist, std::vector<Entity>& out) 
     g_dbg.out = (int)out.size();
 }
 
+inline void ProbeAttrs(uintptr_t lvl, uintptr_t arr, int n, std::wstring& r) {
+    if (!lvl || !arr || n <= 0) return;
+    int clsHit = 0, shown = 0;
+    for (int i = 0; i < n; ++i) {
+        const uintptr_t a = mem::Ptr(arr + (uintptr_t)i * 8);
+        if (!HeapPtr(a)) continue;
+        const uintptr_t cls = mem::Ptr(a + off::UObject_Class);
+        if (!HeapPtr(cls) || !IsCharClass(cls)) continue;
+        ++clsHit;
+        if (shown >= 10) continue;
+        const uintptr_t at = mem::Ptr(a + off::AOakCharacter_Attributes);
+        const uintptr_t q0 = mem::Ptr(at + 0x00);
+        const uintptr_t q1 = mem::Ptr(at + 0x08);
+        const uintptr_t q2 = mem::Ptr(at + 0x10);
+        const uintptr_t q3 = mem::Ptr(at + 0x18);
+        std::wstring cn, q2n;
+        names::ClassName(a, cn);
+        const bool q2ok = HeapPtr(q2) && names::NameOf(q2, q2n);
+        wchar_t bb[420];
+        swprintf_s(bb, L"  DBG[%d] a %llX at %llX q2 %llX q2ok %d q2n %s q0 %llX q1 %llX q3 %llX hp %.1f/%.1f sh %.1f cls %s\n",
+                   i, (unsigned long long)a, (unsigned long long)at, (unsigned long long)q2, q2ok ? 1 : 0,
+                   q2ok ? q2n.c_str() : L"<fail>", (unsigned long long)q0, (unsigned long long)q1,
+                   (unsigned long long)q3, CurAttr(at, off::AOakAttributeSet_Health),
+                   CurAttr(at, off::AOakAttributeSet_HealthMax), CurAttr(at, off::AOakAttributeSet_Shield),
+                   cn.c_str());
+        r += bb;
+        ++shown;
+    }
+    wchar_t bb[128];
+    swprintf_s(bb, L"probe2 clsHit %d\n", clsHit);
+    r += bb;
+}
 inline bool SetHealth(uintptr_t attrs, float v) {
     mem::Write<float>(attrs + off::AOakAttributeSet_Health + off::FGameplayAttributeData_BaseValue, v);
     return mem::Write<float>(attrs + off::AOakAttributeSet_Health + off::FGameplayAttributeData_CurrentValue, v);

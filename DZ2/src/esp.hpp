@@ -25,6 +25,15 @@ inline void Draw(HDC dc, const std::vector<Entity>& list, const LocalCtx& c,
     SetBkMode(dc, TRANSPARENT);
     HGDIOBJ oldBrush = SelectObject(dc, GetStockObject(NULL_BRUSH));
     HGDIOBJ oldFont = SelectObject(dc, font);
+    {
+        HPEN fp = CreatePen(PS_SOLID, 3, RGB(255, 0, 0));
+        HGDIOBJ ofp = SelectObject(dc, fp);
+        HGDIOBJ ob2 = SelectObject(dc, GetStockObject(NULL_BRUSH));
+        Rectangle(dc, 0, 0, (int)vm.w, (int)vm.h);
+        SelectObject(dc, ob2);
+        SelectObject(dc, ofp);
+        DeleteObject(fp);
+    }
 
     for (const auto& e : list) {
         if (!sdk::IsAlive(e)) continue;

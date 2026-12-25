@@ -8,52 +8,91 @@ numElements 294042  namePool 7FF61EA58B00  blocks0 19CDCEE0000
   obj[3] 0 nameOK 0 cls <fail>
   obj[4] 0 nameOK 0 cls <fail>
   obj[5] 0 nameOK 0 cls <fail>
-GWorld raw 19EBE267160  scanMode 0
-world 19EBE267160
+GWorld raw 19D8FBD0B80  scanMode 0
+world 19D8FBD0B80
 gi 19D7642F160  lp 19CC7607090
-pc 19E26F4EAB0  pawn 19D95B64030
-selfPS 19D0F808080  selfAttrs 19CE17CB910  team 3
-camera valid 1 loc -84899.2 1611.8 546.1 rot -12.4 -94.7 fov 150.0
-level 19E18740400  actorCount 8620
-  act[0] 19E27FADF60 attrs 7FF473F8AC40 cls OakWorldSettings
-  act[1] 19DF0427770 attrs 19CD21FF162 cls BP_DungeonGenerator_C
-  act[2] 19EA6E60A90 attrs 0 cls NavMeshBoundsVolume
-  act[3] 19EA14F7120 attrs 0 cls RecastNavMesh
-  act[4] 19EA6E60430 attrs 0 cls CullDistanceVolume
-  act[5] 19ECEE3A8B0 attrs 0 cls RecastNavMesh
-  act[6] 19EA236F810 attrs C0D11E640442580A cls RecastNavMesh
-  act[7] 19E0ED08710 attrs 0 cls BP_MinimapBackground_C
-  act[8] 19E2C7A6550 attrs 7FF4733836C8 cls TriggerBox
-  act[9] 19EC4319A00 attrs 0 cls BlockingVolume
-  act[10] 19D94C60010 attrs 0 cls StaticMeshActor
-  act[11] 19E2C7A05B0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[12] 19D8F8C9520 attrs 7FF4733836C8 cls StaticMeshActor
-  act[13] 19E58624ED0 attrs 24000000000000 cls StaticMeshActor
-  act[14] 19E586221D0 attrs 4C1520700100007F cls StaticMeshActor
-  act[15] 19E2C7A6DC0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[16] 19E2C7A7090 attrs 7FF4733836C8 cls StaticMeshActor
-  act[17] 19E2C7A7360 attrs 7FF4734356C8 cls StaticMeshActor
-  act[18] 19E2C7A7630 attrs 7FF4733836C8 cls StaticMeshActor
-  act[19] 19E2C7A0E20 attrs 7FF4733836C8 cls StaticMeshActor
-  act[20] 19E2C7A0B50 attrs 7FF4733836C8 cls StaticMeshActor
-  act[21] 19E2C7A0880 attrs 7FF4733836C8 cls StaticMeshActor
-  act[22] 19E2C7A7900 attrs 7FF4733836C8 cls StaticMeshActor
-  act[23] 19E2C7A7BD0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[24] 19E2C7A4930 attrs 7FF4733836C8 cls StaticMeshActor
-  act[25] 19E2C7A4660 attrs 7FF4733836C8 cls StaticMeshActor
-  act[26] 19E2C7A4390 attrs 7FF4733836C8 cls StaticMeshActor
-  act[27] 19E2C7A40C0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[28] 19E2C7A4ED0 attrs 7FF4734356C8 cls StaticMeshActor
-  act[29] 19E2C7A51A0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[30] 19E2C7A5470 attrs 7FF4733836C8 cls StaticMeshActor
-  act[31] 19E2C7AB140 attrs 24000000000000 cls StaticMeshActor
-  act[32] 19E2C7AAE70 attrs 7FF473463AC8 cls StaticMeshActor
-  act[33] 19E2C7A0010 attrs 7FF4733836C8 cls StaticMeshActor
-  act[34] 19E2C7A8170 attrs 7FF4733836C8 cls StaticMeshActor
-  act[35] 19E2C7AB410 attrs D3E2675100000001 cls StaticMeshActor
-  act[36] 19E2C7A8440 attrs 7FF4733836C8 cls StaticMeshActor
-  act[37] 19E2C7A89E0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[38] 19E2C7A8CB0 attrs 7FF4733836C8 cls StaticMeshActor
-  act[39] 19E2C7A9250 attrs 7FF4733836C8 cls StaticMeshActor
-cnt n=8620 char=6 attr=0 mesh=0 bnd=0 hp=0 out=0
-collect 0
+pc 19DAF60EAB0  pawn 19E15978020
+selfPS 19D0F6240C0  selfAttrs 19E1CC61D00  team 3
+selfClass BP_CharPlayer_Dungeon_C  selfAttrClass OakAttributeSet
+camera valid 1 loc -86010.9 1498.6 546.1 rot -11.7 -165.9 fov 150.0
+level 19DAAF1B920  actorCount 8290
+  act[0] 19E46364720 attrs 102000100000730 cls OakWorldSettings
+  act[1] 19DE8462A40 attrs 0 cls BP_DungeonGenerator_C
+  act[2] 19E0E8496D0 attrs 0 cls NavMeshBoundsVolume
+  act[3] 19EB6BF0200 attrs 0 cls RecastNavMesh
+  act[4] 19E0E84B6B0 attrs 3FF0000000000000 cls CullDistanceVolume
+  act[5] 19EB6BF11E0 attrs 0 cls RecastNavMesh
+  act[6] 19DA3AB31A0 attrs 3FC6B00000000000 cls RecastNavMesh
+  act[7] 19E58233DF0 attrs 7FF4733CC4C8 cls BP_MinimapBackground_C
+  act[8] 19E25B93580 attrs 7FF4733836C8 cls TriggerBox
+  act[9] 19E0E84A060 attrs 0 cls BlockingVolume
+  act[10] 19E49C64930 attrs 7FF4733836C8 cls StaticMeshActor
+  act[11] 19E25B98440 attrs 7FF4733836C8 cls StaticMeshActor
+  act[12] 19E57C98170 attrs 7FF4733836C8 cls StaticMeshActor
+  act[13] 19E57C9BF50 attrs 7FF473463AC8 cls StaticMeshActor
+  act[14] 19E57C99250 attrs 7FF4733836C8 cls StaticMeshActor
+  act[15] 19E57C99520 attrs 7FF4733836C8 cls StaticMeshActor
+  act[16] 19E57C97090 attrs 7FF4733836C8 cls StaticMeshActor
+  act[17] 19E57C9A330 attrs 7FF4733836C8 cls StaticMeshActor
+  act[18] 19E57C9AE70 attrs 7FF4733836C8 cls StaticMeshActor
+  act[19] 19E57C96280 attrs 7FF4733836C8 cls StaticMeshActor
+  act[20] 19E25B99D90 attrs 7FF4733836C8 cls StaticMeshActor
+  act[21] 19E25B989E0 attrs 7FF4734356C8 cls StaticMeshActor
+  act[22] 19E25B98710 attrs 0 cls StaticMeshActor
+  act[23] 19E25B93DF0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[24] 19E25B93B20 attrs 7FF4733836C8 cls StaticMeshActor
+  act[25] 19E25B90B50 attrs 7FF4733836C8 cls StaticMeshActor
+  act[26] 19E25B9A8D0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[27] 19E25B9A060 attrs 7FF4733836C8 cls StaticMeshActor
+  act[28] 19E25B9A330 attrs 1B00000015 cls StaticMeshActor
+  act[29] 19E25B95CE0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[30] 19E25B96DC0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[31] 19E25B97630 attrs FFFFFFFF0001C3AC cls StaticMeshActor
+  act[32] 19E25B96280 attrs 7FF4733836C8 cls StaticMeshActor
+  act[33] 19E25B97090 attrs 7FF4733836C8 cls StaticMeshActor
+  act[34] 19E25B90E20 attrs 7FF4733836C8 cls StaticMeshActor
+  act[35] 19E25B9A600 attrs 7FF4733836C8 cls StaticMeshActor
+  act[36] 19E25B9ABA0 attrs 7FF4733836C8 cls StaticMeshActor
+  act[37] 19E25B98F80 attrs 7FF4733836C8 cls StaticMeshActor
+  act[38] 19E25B96820 attrs 7FF4733836C8 cls StaticMeshActor
+  act[39] 19E25B90880 attrs 7FF4733836C8 cls StaticMeshActor
+  CH[187] 19E15978020 cls BP_CharPlayer_Dungeon_C
+  CH[8270] 19E37B6C010 cls BP_CharBot_Defender_ARBot_C
+  CH[8271] 19E26D23550 cls BP_AIController_Player_C
+  CH[8273] 19E7EC2C010 cls BP_CharBot_Defender_ARBot_C
+  CH[8274] 19EBF83F730 cls BP_AIController_Player_C
+  CH[8276] 19E0EDA8020 cls BP_CharBot_Defender_ARBot_C
+  CH[8277] 19EBF83DCC0 cls BP_AIController_Player_C
+  CH[8279] 19E788A8020 cls BP_CharBot_Defender_ARBot_C
+  CH[8280] 19EBF83C250 cls BP_AIController_Player_C
+  CH[8282] 19E83B88020 cls BP_CharBot_Defender_ARBot_C
+  CH[8283] 19EBF83CB20 cls BP_AIController_Player_C
+  CH[8285] 19E2DFDC010 cls BP_CharBot_Defender_ARBot_C
+  CH[8286] 19EBF839640 cls BP_AIController_Player_C
+  AS[187] 19E15978020 hp 108.0/108.0 cls BP_CharPlayer_Dungeon_C
+  AS[8270] 19E37B6C010 hp 160.0/160.0 cls BP_CharBot_Defender_ARBot_C
+  AS[8273] 19E7EC2C010 hp 160.0/160.0 cls BP_CharBot_Defender_ARBot_C
+  AS[8276] 19E0EDA8020 hp 160.0/160.0 cls BP_CharBot_Defender_ARBot_C
+  AS[8279] 19E788A8020 hp 160.0/160.0 cls BP_CharBot_Defender_ARBot_C
+  AS[8282] 19E83B88020 hp 160.0/160.0 cls BP_CharBot_Defender_ARBot_C
+  AS[8285] 19E2DFDC010 hp 160.0/160.0 cls BP_CharBot_Defender_ARBot_C
+  DBG[187] a 19E15978020 at 19E1CC61D00 q2 7FF473594AC8 q2ok 1 q2n OakAttributeSet q0 7FF61D331550 q1 3F9E800040048 q3 2B8B37 hp 108.0/108.0 sh 23.0 cls BP_CharPlayer_Dungeon_C
+  DBG[8270] a 19E37B6C010 at 19E39D9E3A0 q2 7FF473594AC8 q2ok 1 q2n OakAttributeSet q0 7FF61D331550 q1 1E00800040008 q3 2B8B37 hp 160.0/160.0 sh 0.0 cls BP_CharBot_Defender_ARBot_C
+  DBG[8271] a 19E26D23550 at 7FF4739B5418 q2 7FF473363AC8 q2ok 1 q2n ScriptStruct q0 7FF61BD74BE0 q1 3FA600000041 q3 A0B6 hp 0.0/0.0 sh 0.0 cls BP_AIController_Player_C
+  DBG[8273] a 19E7EC2C010 at 19E1CC6B910 q2 7FF473594AC8 q2ok 1 q2n OakAttributeSet q0 7FF61D331550 q1 1DFA200040008 q3 2B8B37 hp 160.0/160.0 sh 0.0 cls BP_CharBot_Defender_ARBot_C
+  DBG[8274] a 19EBF83F730 at 0 q2 0 q2ok 0 q2n <fail> q0 0 q1 0 q3 0 hp 0.0/0.0 sh 0.0 cls BP_AIController_Player_C
+  DBG[8276] a 19E0EDA8020 at 19D771D0ED0 q2 7FF473594AC8 q2ok 1 q2n OakAttributeSet q0 7FF61D331550 q1 1CF1D00040008 q3 2B8B37 hp 160.0/160.0 sh 0.0 cls BP_CharBot_Defender_ARBot_C
+  DBG[8277] a 19EBF83DCC0 at 19DB4573D50 q2 7FF61BE2E3E0 q2ok 0 q2n <fail> q0 7FF61BE30350 q1 500000002 q3 19DB4573D60 hp 0.0/1.0 sh 0.0 cls BP_AIController_Player_C
+  DBG[8279] a 19E788A8020 at 19D7DB60ED0 q2 7FF473594AC8 q2ok 1 q2n OakAttributeSet q0 7FF61D331550 q1 1C78D00040008 q3 2B8B37 hp 160.0/160.0 sh 0.0 cls BP_CharBot_Defender_ARBot_C
+  DBG[8280] a 19EBF83C250 at 0 q2 0 q2ok 0 q2n <fail> q0 0 q1 0 q3 0 hp 0.0/0.0 sh 0.0 cls BP_AIController_Player_C
+  DBG[8282] a 19E83B88020 at 19DA3378050 q2 7FF473594AC8 q2ok 1 q2n OakAttributeSet q0 7FF61D331550 q1 1BB6300040008 q3 2B8B37 hp 160.0/160.0 sh 0.0 cls BP_CharBot_Defender_ARBot_C
+probe2 clsHit 13
+ovl ok 1 vis 1 ulw 0 w 1936 h 1119 rect -8,-31,1928,1088  espOn 1 box 1 maxDist 20000
+cnt n=8290 char=6 attr=6 mesh=6 bnd=6 hp=6 out=6
+collect 6
+  ent 19E37B6C010 hp 160/160 d 3710 cls BP_CharBot_Defender_ARBot_C
+  ent 19E7EC2C010 hp 160/160 d 3042 cls BP_CharBot_Defender_ARBot_C
+  ent 19E0EDA8020 hp 160/160 d 4629 cls BP_CharBot_Defender_ARBot_C
+  ent 19E788A8020 hp 160/160 d 605 cls BP_CharBot_Defender_ARBot_C
+  ent 19E83B88020 hp 160/160 d 89 cls BP_CharBot_Defender_ARBot_C
+  ent 19E2DFDC010 hp 160/160 d 1801 cls BP_CharBot_Defender_ARBot_C

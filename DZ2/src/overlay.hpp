@@ -2,6 +2,9 @@
 #include <windows.h>
 #include <cstring>
 
+inline int g_ovlOk = 0, g_ovlW = 0, g_ovlH = 0, g_ovlVis = 0, g_ovlUlw = 0;
+inline int g_ovlRect[4] = { 0, 0, 0, 0 };
+
 class Overlay {
 public:
     Overlay() : hwnd_(nullptr), dc_(nullptr), dib_(nullptr), old_(nullptr), bits_(nullptr), w_(0), h_(0) {}
@@ -87,6 +90,7 @@ inline bool Overlay::Begin(int w, int h) {
 
         SetBkMode(dc_, TRANSPARENT);
         SetStretchBltMode(dc_, HALFTONE);
+        g_ovlW = w_; g_ovlH = h_; g_ovlOk = 1;
     }
 
     std::memset(bits_, 0, (size_t)w_ * (size_t)h_ * 4u);
@@ -112,10 +116,16 @@ inline void Overlay::End() {
     HGDIOBJ o = SelectObject(mdc, dib_);
 
     BLENDFUNCTION bf{ AC_SRC_OVER, 0, 255, AC_SRC_ALPHA };
-    POINT pt{ 0, 0 };
     POINT src{ 0, 0 };
     SIZE sz{ w_, h_ };
-    UpdateLayeredWindow(hwnd_, nullptr, &pt, &sz, mdc, &src, 0, &bf, ULW_ALPHA);
+    const BOOL ulw = UpdateLayeredWindow(hwnd_, nullptr, nullptr, &sz, mdc, &src, 0, &bf, ULW_ALPHA);
+    g_ovlUlw = ulw ? 1 : 0;
+    g_ovlVis = IsWindowVisible(hwnd_) ? 1 : 0;
+    RECT rr{};
+    if (GetWindowRect(hwnd_, &rr)) {
+        g_ovlRect[0] = rr.left; g_ovlRect[1] = rr.top;
+        g_ovlRect[2] = rr.right; g_ovlRect[3] = rr.bottom;
+    }
 
     SelectObject(mdc, o);
     DeleteDC(mdc);

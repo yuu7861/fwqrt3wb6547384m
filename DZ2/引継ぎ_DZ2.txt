@@ -1,0 +1,62 @@
+﻿# 引継ぎ: DZ2 (Deadzone Rogue 2) 外部 ESP / Aimbot
+
+## 0. 概要
+Deadzone2Steam-Win64-Shipping.exe への外部チート。ReadProcessMemory で
+エンティティを列挙し、レイヤードオーバーレイに ESP を描画、SendInput でエイム。
+既存プロジェクトの続き。ゼロから作らないこと。
+
+## 1. 環境
+- リポジトリ: https://github.com/yuu7861/fwqrt3wb6547384m/tree/main/DZ2
+- ローカル: C:\DZ2 （src\*.hpp, src\main.cpp, build.bat, run.bat）
+- MSVC / cl。ビルド C:\DZ2\build.bat、起動 C:\DZ2\run.bat
+- レポート: 実行中に GUI から取得 → C:\DZ2\build\dz2_report.txt
+- 編集は PowerShell。UTF-8 BOM 保持のため必ず
+  [IO.File]::WriteAllText($p, $t, (New-Object System.Text.UTF8Encoding $true))
+- 1ラウンド1変更。ビルド → 実機10秒 → レポート貼付 → 判定
+- 置換は静かに失敗することがある。置換後は必ず -match で検証を出す
+- GitHub 上は古いことがある。ローカルが正
+
+## 2. 現在の状態（2026-12-25）
+- ビルド成功。アタッチ成功
+- ResolveLocal 完走: world / gi / lp / pc / pawn / selfPS / selfAttrs / team=3 全取得
+- Camera 有効（実座標, fov 150.0）。level 取得、actorCount 8620
+- Collect: clsHit 13（本物の BP_CharBot_* 6体 + AIController 7体）、
+  char=6 attr=6 mesh=6 bnd=6 hp=6 out=6、HP 160/160、dist 1.2〜35.6m
+- 収集系は完成。残課題は ESP が1枚も描画されないことだけ
+
+## 3. 直近で潰したバグ（戻すと再発）
+- HeapPtr の上限が 0x7F0000000000 で、モジュール外の静的 UClass (7FF4...) を
+  弾いていた → 0x800000000000 に拡張済み。狭めると全滅する
+- math.hpp の Project: right が UE の右ベクトルと逆符号、sy のスケールが h*0.5
+  → right = (-sin, cos, 0), up = fwd.Cross(right), sy は w*0.5 に修正済み
+- overlay.hpp の End が UpdateLayeredWindow に pptDst を渡していて、毎フレーム
+  ウィンドウが (0,0) に飛んでいた → nullptr に修正済み
+- report.hpp の AS プローブ / sdk.hpp の g_ctlCache 宣言は過去に置換が
+  静かに失敗している。同じ手順を踏むときは検証を必ず入れる
+
+## 4. 確定事項（触らない）
+- キャラ判定は二段: クラス階層 (OakCharacter/CharBot/CharPlayer/OakAI) の
+  クラス単位キャッシュ → attrs のクラス名に AttributeSet を含むこと
+- AIController は IsControllerActor → AController_Pawn(0x2F0) → 再判定
+- attrs = OakCharacter+0xB50 / HP +0x30+0xC / Max +0x40+0xC / Shield +0x70+0xC
+- 判定キャッシュ: g_actCache / g_ctlCache / g_asetCache / g_clsCache、
+  level 変更でクリア。毎フレーム再計算にすると重い
+- offsets.hpp の値は実測確定。変更禁止
+- IsCharClass は AIController にもヒットする。attrs 検証で落ちるので誤検出ではない
+- report.hpp の obj[1..5] は nameOK 0 になるが実害なし
+
+## 5. 今の課題
+ESP が描画されない。ent=6 なので収集は正常、描画／合成層が原因。
+直近で pptDst のバグを修正し、切り分け用に画面全周の赤枠と
+レポートへの ovl 診断（vis / ulw / rect / espOn）を追加した。
+赤枠が出るなら投影側、出ないなら合成側（排他フルスクリーン、GUI 被り、
+DWM 無効など）。まずこの切り分けから再開する。
+
+## 6. 触ってはいけないもの
+sdk.hpp の ResolveLocal / Collect / IsCharActor / HeapPtr、
+offsets.hpp の全定数、config.hpp の既定値。
+
+## 7. 依頼
+赤枠の有無で分岐し、原因を特定して最小変更で直す。直ったら箱が敵の胴体に
+沿うか、画面端でずれないかを実機確認。その後 aimbot のヘッド係数 (0.85) と
+god/freeze の実効性を詰める。

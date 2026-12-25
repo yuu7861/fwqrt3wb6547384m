@@ -9,6 +9,8 @@
 #include "sdk.hpp"
 #include "dbg.hpp"
 #include "offsets.hpp"
+#include "config.hpp"
+#include "overlay.hpp"
 
 namespace report {
 
@@ -127,6 +129,12 @@ inline std::wstring Build() {
         }
     }
 
+    Guard(L"rep-probe", [&] { sdk::ProbeAttrs(lvl, mem::Ptr(lvl + off::ULevel_Actors), n, r); return true; });
+    swprintf_s(b, L"ovl ok %d vis %d ulw %d w %d h %d rect %d,%d,%d,%d  espOn %d box %d maxDist %.0f\n",
+               g_ovlOk, g_ovlVis, g_ovlUlw, g_ovlW, g_ovlH,
+               g_ovlRect[0], g_ovlRect[1], g_ovlRect[2], g_ovlRect[3],
+               g_cfg.espOn ? 1 : 0, g_cfg.box ? 1 : 0, g_cfg.maxDist);
+    r += b;
     swprintf_s(b, L"cnt n=%d char=%d attr=%d mesh=%d bnd=%d hp=%d out=%d\n",
                g_dbg.count.load(), g_dbg.charN.load(), g_dbg.attrsOk.load(), g_dbg.meshOk.load(),
                g_dbg.boundsOk.load(), g_dbg.hpOk.load(), g_dbg.out.load());

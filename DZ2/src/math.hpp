@@ -31,8 +31,8 @@ struct ViewMatrix {
     void Build(const Vec3& loc, const Rotator& rot, double fovDeg, float width, float height) {
         const double p = D2R(rot.pitch), y = D2R(rot.yaw);
         fwd   = { std::cos(p) * std::cos(y), std::cos(p) * std::sin(y), std::sin(p) };
-        right = { std::sin(y), -std::cos(y), 0.0 };
-        up    = fwd.Cross(right) * -1.0;
+        right = { -std::sin(y), std::cos(y), 0.0 };
+        up    = fwd.Cross(right);
         origin = loc;
         tanHalfX = std::tan(D2R(fovDeg) * 0.5);
         w = width; h = height;
@@ -45,7 +45,7 @@ struct ViewMatrix {
         const double x = d.Dot(right);
         const double y = d.Dot(up);
         const double sx = (w * 0.5) + (x / z) * ((w * 0.5) / tanHalfX);
-        const double sy = (h * 0.5) - (y / z) * ((h * 0.5) / tanHalfX);
+        const double sy = (h * 0.5) - (y / z) * ((w * 0.5) / tanHalfX);
         if (!std::isfinite(sx) || !std::isfinite(sy)) return false;
         out = { (float)sx, (float)sy };
         return true;
